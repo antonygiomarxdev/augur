@@ -78,7 +78,7 @@ While an independent task is ready, it runs. What stops one is a shared file, an
 - If the lead writes every brief by hand, the team is serial. A researcher drafts; the lead verifies the draft.
 - Watch the machine. Heavy checks in parallel compete for it, and a shared CI runner becomes a queue.
 - **Stacked PRs cost a CI run and a review confirmation per merge below them.** Keep the stack as drafts, mark one ready only after the PR under it merged, resolve a squash-merge conflict with the stacked branch's side and check the diff against main is exactly the slice, and have the same reviewer confirm the moved head in one short comment. A merge queue runs the CI once on the combined head.
-- **A background command wakes nobody.** A worker that starts a long run in the background and waits for its end sits idle with no report, and the lead cannot tell it from a worker still working. Give every long step a time box, run it in the foreground in pieces that fit the limit, and make what it did not reach a line in the report.
+- **A long background run has no one watching it.** Two builders started a mutation run in the background and each waited hours for a notice that never came: the runs had died (exit 143 and a network drop). A worker that waits sits idle with no report, and the lead cannot tell it from one still working. Give every long step a time box, run it in the foreground in pieces that fit the limit, and make what it did not reach a line in the report.
 
 ## Verify, do not relay
 
@@ -94,7 +94,7 @@ While an independent task is ready, it runs. What stops one is a shared file, an
 - A reviewer is a session that did not write the code. The [best practices](https://code.claude.com/docs/en/best-practices) say why: it is not swayed by the reasoning that produced the code.
 - Review against a spec, and say to skip style: a reviewer asked to find problems always finds something.
 - Ask reviewers to run things, not to read them, and to report what they did not check.
-- **Reviews are a pile of their own.** One review task per pushed head, and another reviewer whenever two reviews wait, up to three, each claiming its task before it starts. One reviewer for a queue of seven made the queue the pace of the whole team.
+- **Reviews are a pile of their own.** One review task per pushed head, and another reviewer whenever two reviews wait, up to three. The lead sets each task's owner when it creates it, and a reviewer posts nothing on a PR that already has a review at its head: two reviewers posted on one head because both had claimed the same task. One reviewer for a queue of seven made the queue the pace of the whole team.
 - **A fix on a PR belongs to the builder that wrote it, as a task.** The lead who writes the fix itself skips the author's context and stops being the lead; the lead edits docs, briefs, merges and waivers.
 - Read the decisions an agent made, not only its summary. Accepting output because it looks right is what Osmani calls [cognitive surrender](https://addyosmani.com/blog/cognitive-surrender/).
 
