@@ -2,6 +2,14 @@
 
 Newest first. Each one is something a real run showed. A rule in the guide changes when a run shows it wrong, and the run goes here.
 
+## 2026-11: the lead drifted from the guide it wrote
+
+A second run, after the guide existed. Against its own rules the lead used one reviewer for seven pull requests, wrote the fix tests of five PRs itself while its builders waited, sent briefs and fixes by message instead of through the list, left the status document five days stale, and kept 90 teammates listed, most idle for days. The person running it noticed first ("siento que no estamos siguiendo el proceso"), the same way as the lesson on the missing task list.
+
+Two causes were not the lead's taste. A rule added that morning, builders run Stryker before handing over, took hours because builders backgrounded it and waited for a notice that never came; and a stack of PRs made every merge re-run the CI above it, so each fix looked cheaper to do by hand.
+
+Changed: the review and fix rules in the guide above, a time box and a foreground rule for long steps, and the stacked-PR steps. Learned: a rule the lead can skip when it is busy needs a check, not a sentence; the repository carries the open mechanisms as tasks.
+
 ## 2026-11: a team with no task list is subagents
 
 A team ran for a day with zero tasks in its shared list. On newer models the Task tools are off by default, and `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS` does not turn them on. The person running it noticed before the lead did: the agents looked like subagents, because they nearly were.
