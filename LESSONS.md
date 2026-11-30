@@ -4,6 +4,23 @@ Newest first. Each one is something a real run showed. A rule in the guide chang
 
 A new entry has five lines in this order (REQ-15, checked by `node tools/lessons-check.mjs`): `Cue:` the shape of the situation, not this run's facts; `Lesson:` an operation on a named rule, hook or role; `Evidence:` the runs, and the RC-n rows of [the rule ledger](docs/retro/rule-ledger.md) it rests on; `Confidence:` high, medium or low, and why; `Status:` observed, or adopted once the lesson is a rule.
 
+## 2026-11: a spec that passed its format check failed when built, and Haiku then needed no help
+
+Cue: small specs are written by one model and handed to a smaller one, and a reviewer approves them before the implementer starts.
+
+Lesson: Add to the Reviewer's brief for a spec review (GUIDE "The pile", the spec-driven pile) that it builds each Build section in a scratch copy and runs the spec's own commands, besides the reading checks; keep the rule that the writer runs the Done command before assigning (GUIDE, "A brief is the path of one approved small spec"). Run a hand mutant at the per-spec check when a row has a qualifier such as "in any case", since the lead's rerun of a done command only shows the test passes.
+
+Evidence: koda PR #4 (squash 25da253), lead session, 2026-11-30, 13 specs written by Sonnet, implemented by Haiku (ops) one at a time.
+- Task 95's brief asked only for reading checks. `cli.ts spec` passed all 12 specs, yet the reviewer also built them in a scratch copy and found 4 that must change before approval: 05-2 `lang="es-419"` is rejected by Biome 2.6.9, 02-4 invented its own catalog instead of D-42, 07-2 Node code would fail Biome in CI, 02-5 had no Biome step.
+- Task 101 found 02-5 had lost its Biome step, and 02-6 still lacked it. Tasks 102 and 103 closed it. So 3 spec rounds, each found by running commands.
+- Haiku finished 13 of 13 specs unaided: each test written first and run red (the lead later corrected that 02-4 and 02-5 skipped the red step), the lead reran each done command and committed per spec (39 tests pass at the end). It needed 1 review round on code.
+- That round (task 97) found one weak test: 05-2's "contains no script tag in any case" was asserted case-sensitively, and a `<SCRIPT>` hand mutant left 4 of 4 tests green. The lead's 13 reruns had passed it.
+No RC row applies.
+
+Confidence: medium. One run, and no run without the scratch builds to compare; Haiku's clean result may also owe to the 80-line, 3-file spec cap.
+
+Status: observed
+
 ## 2026-11: the lead checked the work it could see and waited on the work it could not
 
 Cue: a teammate's idle notice says it is waiting for a background run, and its task stays in_progress.
