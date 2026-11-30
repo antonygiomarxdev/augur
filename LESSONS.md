@@ -4,7 +4,21 @@ Newest first. Each one is something a real run showed. A rule in the guide chang
 
 A new entry has five lines in this order (REQ-15, checked by `node tools/lessons-check.mjs`): `Cue:` the shape of the situation, not this run's facts; `Lesson:` an operation on a named rule, hook or role; `Evidence:` the runs, and the RC-n rows of [the rule ledger](docs/retro/rule-ledger.md) it rests on; `Confidence:` high, medium or low, and why; `Status:` observed, or adopted once the lesson is a rule.
 
+## 2026-11: a pause held when the pile changed first, and did not when only a message went
+
+Cue: the owner changes direction while a builder is mid-task, and the lead must stop that work.
+
+Lesson: Keep the GUIDE "The pile" rule (change the pile before the message) and apply it to every pause, not only to open tasks: for a task the teammate already holds, set a hold owner and `pending` first, then send the one-line stop; and protect the files the teammate has half-edited (stash them, or tell it to leave them), since the stop reaches it late.
+
+Evidence: koda goal PR #2, one lead session, 2026-11-30. Task 28 at 06:21:55-06:21:57: `TaskUpdate` owner `team-lead-hold`, status `pending`, then "Stop task 28 now"; the builder reported at 06:24:52 it had stopped and began no new work, though the lead's stash had hit its live edits. Tasks 29 and 30 at 07:57:41-07:57:42: "Pause ... now" by message only, both left owned; the builder finished all six UX docs of task 30 and reported done at 08:00:50, and builder-storefront had task 29 committed at 08:01:35. No RC row applies: the pile-first rule has no ledger row yet.
+
+Confidence: medium. The two cases sit in one run with the same lead, but they differ in timing (task 30 started about 1 minute before its pause, task 28 had been running longer) and teammate; one run is all there is.
+
+Status: observed
+
 <!-- Entries below use the earlier format. -->
+
+
 
 ## 2026-11: a teammate that set itself as owner got its own assignment later
 
@@ -175,3 +189,15 @@ Builders sent their report with a message and then stopped, and stopping deliver
 Five builders had started background commands and gone idle waiting for a notice that does not come for a teammate. The lead told the owner they were working for about an hour, until the owner asked where things stood and the agent list showed otherwise. In the same days, each merge sent every other pull request back for a rebase and a new review, though the merge check already accepted a merge of the base without one.
 
 - 2026-11: several builders of one role duplicate work — archived in docs/retro/lessons/2026-11.md
+
+## 2026-11: the idle hook claimed tasks the lead had meant for someone else
+
+In Deputy, the lead created tasks without an owner and then messaged the teammate it meant. Before the message arrived, the idle hook gave the free task to whichever teammate went idle first. Diagrams (#209), pattern labels (#211) and product research (#219) were each done twice, and two researchers wrote the same scratch file. Messages saying "take it" or "stop" crossed with work already under way. What worked: set the owner with TaskUpdate in the same turn as TaskCreate, before any message, and tell every teammate to claim (set owner) before starting.
+
+## 2026-11: flakes from several builders testing on one machine
+
+Builders in separate worktrees ran the full Deputy suite (`bun test --parallel=22`) at the same time. With four suites at once even end-to-end tests missed their 15 to 25 s limits, and builders reported "flaky" tests that were machine overload. Wall-clock assertions (a close under 400 ms) failed first. Judge a flake on one suite per machine, and keep time bounds in tests far above the normal time: they catch a hang, not a slow run.
+
+## 2026-11: the lead edited a file a teammate owned, and the fixes crossed
+
+In podio, a designer owned a preview file. The lead fixed one string on disk while the designer fixed the other half of the same mismatch, from a message sent earlier. Messages arrive late, so each side kept undoing the other: the artifact went from version 4 to 7 in two minutes, flipping between two members. Rule: one writer per file. The lead sends the fix to the owner and never edits the owner's file, and a correction names the version it replaces so a late message can be recognized as stale.
