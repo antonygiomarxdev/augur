@@ -4,6 +4,18 @@ Newest first. Each one is something a real run showed. A rule in the guide chang
 
 A new entry has five lines in this order (REQ-15, checked by `node tools/lessons-check.mjs`): `Cue:` the shape of the situation, not this run's facts; `Lesson:` an operation on a named rule, hook or role; `Evidence:` the runs, and the RC-n rows of [the rule ledger](docs/retro/rule-ledger.md) it rests on; `Confidence:` high, medium or low, and why; `Status:` observed, or adopted once the lesson is a rule.
 
+## 2026-11: the lead checked the work it could see and waited on the work it could not
+
+Cue: a teammate's idle notice says it is waiting for a background run, and its task stays in_progress.
+
+Lesson: Sharpen the GUIDE "Idle with no final report means stalled" line (the teammate-pitfalls list) into a trigger on the notice's wording: an idle notice that says "running in the background" or "I'll wait for its notice" is a stall at once, so the lead reads the task's output file or the pile in that same turn, or tells the teammate to rerun it in the foreground, and does not tell the owner "waiting" or "working". Keep the line's rule; add the trigger and the output-file read.
+
+Evidence: koda spike PR #3, lead session, 2026-11-30. Followed: at 11:53:27 the lead closed task 84 from its own curls, and at 11:57:00 listed the listeners by port and found five leftover workerd PIDs. Skipped: builder-storefront's idle notice at 11:56:06 ("The root check is running in the background. I'll wait for its completion notice") was relayed as "espera a que termine" (11:56:08); at 11:59:09 and 11:59:24 the lead wrote "sigo esperando"; at 12:17:48 it told the owner it would write when the run ended. The owner wrote "no veo a nadie" at 12:36:29; the lead then closed task 88 from the finished output (failures 0) at 12:36:44, about 40 minutes after the notice. Builder, meanwhile, said at 11:59:26 it would not run `check.sh` until builder-storefront posted done, so two teammates waited on each other. Same failure as the earlier entry "reported as working, sitting idle"; GUIDE line 169 already held the rule, and no RC row exists for it.
+
+Confidence: medium. One run, and the lead's own earlier checks (84, the ports) show the rule was kept when the evidence was a command it could run itself; whether the trigger wording would have changed the lead's behavior at 11:56 is not tested.
+
+Status: observed
+
 ## 2026-11: a pause held when the pile changed first, and did not when only a message went
 
 Cue: the owner changes direction while a builder is mid-task, and the lead must stop that work.
