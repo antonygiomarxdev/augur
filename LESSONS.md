@@ -4,6 +4,21 @@ Newest first. Each one is something a real run showed. A rule in the guide chang
 
 A new entry has five lines in this order (REQ-15, checked by `node tools/lessons-check.mjs`): `Cue:` the shape of the situation, not this run's facts; `Lesson:` an operation on a named rule, hook or role; `Evidence:` the runs, and the RC-n rows of [the rule ledger](docs/retro/rule-ledger.md) it rests on; `Confidence:` high, medium or low, and why; `Status:` observed, or adopted once the lesson is a rule.
 
+## 2026-12: a fix task that cited review findings by number left the builder waiting for their text
+
+Cue: a reviewer reports findings to the lead, and the lead makes a fix task for a builder that never received that report.
+
+Lesson: Extend the GUIDE "The pile" line "A task carries its brief, its files and how it is verified. A teammate does not inherit the lead's conversation": a fix task carries the full text of every review finding it names (what is wrong, where, the change wanted), never only its number, and it does not rely on the reviewer forwarding the report. For a LOW note folded into a later task, paste it the same way.
+
+Evidence: koda PR #5 (squash eedb592), lead session, 2026-12-01.
+- Skipped three times. Task 107 said "Fix F1-F7 of review 105" and described only F2, F3, F6, F7b and F7c; at 12:59:06 builder reported it was waiting for F1, F4, F5 and F7a, which the lead sent at 12:59:16. Task 111 named review 108 N1 without its text; builder reported it missing at 13:56:17, and it proved already satisfied. Task 113 said "review 112 notes 1-4" and described only note 4; builder reported notes 1-3 missing at 14:00:23, and the lead sent them at 14:00:27.
+- Followed: the findings those tasks did spell out were applied without asking, and task 117, with all three review 114 notes written in full, was reported done about 40 seconds after its start message (14:05:13 to 14:05:47).
+No RC row applies.
+
+Confidence: high that the missing text caused the three waits, since builder named it each time; medium on size, since each wait was short and the reviewer also sent the text on request.
+
+Status: observed
+
 ## 2026-11: a spec that passed its format check failed when built, and Haiku then needed no help
 
 Cue: small specs are written by one model and handed to a smaller one, and a reviewer approves them before the implementer starts.
