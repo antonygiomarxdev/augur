@@ -4,6 +4,22 @@ Newest first. Each one is something a real run showed. A rule in the guide chang
 
 A new entry has five lines in this order (REQ-15, checked by `node tools/lessons-check.mjs`): `Cue:` the shape of the situation, not this run's facts; `Lesson:` an operation on a named rule, hook or role; `Evidence:` the runs, and the RC-n rows of [the rule ledger](docs/retro/rule-ledger.md) it rests on; `Confidence:` high, medium or low, and why; `Status:` observed, or adopted once the lesson is a rule.
 
+## 2026-12: a spec's own tests passed on a security hole that the reviewer's attack replay found
+
+Cue: a spec row states a threat (a guard, a check, a boundary), and its "Tests first" bullets were written by the same author as its code.
+
+Lesson: Add to the Reviewer's spec-review brief (the build-in-scratch step of the entry "a spec that passed its format check failed when built") that for each spec row naming a threat, the reviewer also writes one attack the spec did not list and replays it against the built code, after building the spec's own tests from its bullets.
+
+Evidence: koda PR #7 (squash 5838cba), lead session, 2026-12-01.
+- Task 122's brief said "build each spec in a scratch copy (LESSONS)" and "each finding's full text". Its writers had already built their own specs green (task 120 "proven", task 125 "built from spec text, all green"), and `cli spec` passed all 11. The reviewer built the 11 specs in a scratch clone and found F1: SPEC-10-5's origin guard covered only routes registered after `mountIdentity`; a POST route registered earlier in `createApp()` answered 200 to `Origin: https://evil.example`, and the spec's own test ("/api/anything" with a bad origin) could not detect it.
+- Two earlier lessons were applied in the same brief and held: no builder waited for finding text (the fix tasks carried F1-F7 in full), against three waits in the TP-01 run.
+- Same run, another check that passed on the writer's word and failed on a rerun: ops reported the repo `biome ci` at exit 0 for SPEC-09-1, and the lead's rerun gave exit 1 (ops' own unformatted test); ops corrected it.
+No RC row applies.
+
+Confidence: medium. One hole in one run; the replay was the reviewer's own idea, and I did not see a run without it to compare.
+
+Status: observed
+
 ## 2026-12: a fix task that cited review findings by number left the builder waiting for their text
 
 Cue: a reviewer reports findings to the lead, and the lead makes a fix task for a builder that never received that report.
