@@ -1,5 +1,5 @@
 {
-  "name": "augur",
+  "name": "augur-marketplace",
   "private": true,
   "workspaces": [
     "plugins/*"
