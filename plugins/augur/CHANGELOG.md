@@ -1,5 +1,15 @@
 # puppet-teams
 
+## 2.1.0
+
+### Minor Changes
+
+- 4bec925: The specula plugin (the band and the office page) is removed, so Augur is three plugins: augur, cohors and memoria. If you installed it, run `/plugin uninstall specula@augur`.
+
+### Patch Changes
+
+- 4972c4b: `augur:scriba-pi` gives the token command as a guideline: each user sets it up for their own OS and install, and no path is named.
+
 ## 2.0.0
 
 ### Major Changes
