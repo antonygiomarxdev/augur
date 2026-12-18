@@ -36,4 +36,4 @@ Load only what matches the changed paths. If none is found, say "no project rule
 
 PASS or FAIL, one line. Then one line per finding with its cited row or gate.
 
-Under the project's merge setting `owner` (the default; `.puppeteering/config.json`), end with one line for the owner, `Merge: recommend` or `Merge: do not merge`, and the reasons. You never merge.
+Under the project's merge setting `owner` (the default; `.augur/config.json`), end with one line for the owner, `Merge: recommend` or `Merge: do not merge`, and the reasons. You never merge.

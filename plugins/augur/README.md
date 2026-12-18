@@ -2,7 +2,7 @@
 
 <p align="center"><img src="../../assets/augur.jpg" alt="A Roman augur on a hill raises a curved staff and traces a square in the sky; three birds cross inside it. A wax tablet lies at his feet and a small watchtower stands on a far hill." width="100%"></p>
 
-The core of Augur: an opinionated way to work with Claude Code. Agree a brief, let one session drive a cheap writer model, check with a command, review by risk, learn from the run.
+The core of Augur: an opinionated way to work with Claude Code. Agree a brief, let one session drive a cheap writer the project chose, check with a command, review by risk, learn from the run.
 
 It injects the rules at session start, reminds the flow on each work prompt, and blocks merging unless you allow it.
 
@@ -17,14 +17,29 @@ It injects the rules at session start, reminds the flow on each work prompt, and
 | Name | Does |
 | --- | --- |
 | `augur:brief` | Refines a brief with the owner until the owner approves it |
-| `augur:work` | One session drives pi, which writes the code with a cheap model: `pi -p --no-session --mode json --model opencode-go/deepseek-v4.1-flash` |
+| `augur:work` | One session drives the project's writer, a headless coding CLI, which writes the code |
+| `augur:writer-pi`, `augur:writer-opencode` | How to run one round of pi or opencode headless, read its cost and tell when it failed |
 | `augur:reviewer` | A fresh review of a pushed head, never by the author. Returns PASS or FAIL, each finding citing a row or a failed gate |
 
 When a step fails or does not fit, the session reports a line that starts with `Augur:`.
 
+## The writer is yours
+
+Augur does not pick the writer or the model. Each project keeps its choice in `.augur/`:
+
+```json
+{ "merge": "owner", "writer": "opencode", "model": "opencode/deepseek-v4.1-flash-free" }
+```
+
+- `writer` names a writer skill without its `writer-` prefix. Augur ships `pi` and `opencode`. For another CLI, add a project skill `.claude/skills/writer-<name>/SKILL.md` that says how to run one round and read its cost; a project skill wins over Augur's of the same name.
+- `model` is optional; without it the writer uses its own default.
+- `.augur/writer.md` keeps one line per run that taught something: the writer, the model, the task, the rounds and cost, and the result. The session reads it before it picks.
+
+With no writer set, the session sees which writers are installed, proposes one, and saves it after you say yes. With none working, it writes the code itself and says so.
+
 ## Merge setting
 
-Who merges a pull request is set per project in `.puppeteering/config.json`, in the project root:
+Who merges a pull request is set per project in `.augur/config.json`, in the project root (the old `.puppeteering/config.json` is still read when `.augur/config.json` does not exist):
 
 ```json
 { "merge": "owner" }

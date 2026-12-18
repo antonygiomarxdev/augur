@@ -18,10 +18,11 @@ Not one of these: do the work in this session (`augur:work`).
 ## How
 
 1. Split the approved brief into pieces, one per worker, each with its files, its rows and its check.
-2. Spawn one generic worker per piece (subagents with the Agent tool; agent teams in the CLI when the workers must talk). No fixed roles: no builder, researcher or tester. Each worker owns its piece end to end and drives its own pi round as in `augur:work`.
-3. Run Sonnet workers; Opus stays with the owner on the brief.
-4. Each worker reports its check's output. Rerun one check yourself before you commit.
-5. Shut the workers down when their piece is committed.
+2. Spawn one generic worker per piece: subagents with the Agent tool, or an agent team when the workers must talk. Agent teams need `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1` in the settings' `env`; without it, use subagents, and if the workers really must talk, say so with an `Augur:` line. No fixed roles: no builder, researcher or tester. Each worker owns its piece end to end and drives its own writer rounds as in `augur:work`, with the project's writer from `.augur/config.json`; put the writer and model in each worker's brief.
+3. You are the lead: you coordinate and do not write the code; each worker drives the writer. Workers never change `.augur/`: a worker that learns something about the writer reports it, and you decide whether it goes in `.augur/writer.md`.
+4. Run Sonnet workers; Opus stays with the owner on the brief.
+5. Each worker reports its check's output. Rerun one check yourself before you commit.
+6. Shut the workers down when their piece is committed.
 
 ## Report to the owner
 

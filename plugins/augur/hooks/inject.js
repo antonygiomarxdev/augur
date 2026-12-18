@@ -7,7 +7,7 @@ const path = require('path');
 try {
   const root = process.env.CLAUDE_PLUGIN_ROOT || path.resolve(__dirname, '..');
   const rules = fs.readFileSync(path.join(root, 'RULES.md'), 'utf8');
-  // The plugin sits at <repo>/mods/augur, so the repo is two levels up.
+  // The plugin sits at <repo>/plugins/augur, so the repo is two levels up.
   const repo = path.resolve(root, '..', '..');
   const docs = fs.existsSync(path.join(repo, 'GUIDE.md'))
     ? repo.split(path.sep).join('/')

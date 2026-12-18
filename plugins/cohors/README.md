@@ -11,7 +11,7 @@ Only when one of these holds, and the session says which:
 - a real gain from running in parallel;
 - a fresh judge that must not have seen the work.
 
-Workers are generic: each owns one piece end to end, and drives its own pi round. There are no fixed roles.
+Workers are generic: each owns one piece end to end, and drives its own rounds with the project's writer (`.augur/config.json`, see [augur](../augur)). There are no fixed roles.
 
 ## Skill
 
@@ -19,7 +19,7 @@ Workers are generic: each owns one piece end to end, and drives its own pi round
 | --- | --- |
 | `cohors:team` | Splits an approved brief into pieces, starts one generic worker per piece, collects each check's output, and reports why a team was used |
 
-For agent teams in the CLI, see [`setup/settings.json`](../../setup/settings.json) and [`GUIDE.md`](../../GUIDE.md#when-a-team-pays).
+Agent teams need `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1` in your settings' `env` (see [`setup/settings.json`](../../setup/settings.json)); without it, cohors uses subagents. See also [`GUIDE.md`](../../GUIDE.md#when-a-team-pays).
 
 ## Install
 
