@@ -7,6 +7,7 @@ What running [Claude Code agent teams](https://code.claude.com/docs/en/agent-tea
 - [Should you use a team?](#should-you-use-a-team)
 - [Setup that is easy to miss](#setup-that-is-easy-to-miss)
 - [Roles](#roles)
+- [Workers drive a writer model (pi)](#workers-drive-a-writer-model-pi)
 - [One coordinator per goal](#one-coordinator-per-goal)
 - [The pile](#the-pile)
 - [Files and worktrees](#files-and-worktrees)
@@ -59,6 +60,28 @@ The lead coordinates, assigns and verifies. It does not do teammates' tasks: it 
 A brief is the path of one approved small spec, drafted by a researcher; the writer runs its Done command before assigning it. A spec-driven pile runs tester, then builder blocked by it, then review blocked by the build.
 
 Define roles once as [subagent definitions](https://code.claude.com/docs/en/sub-agents), and spawn by role. A model named in a spawn prompt overrides the definition. The definition's `skills` field does not apply to a teammate.
+
+## Workers drive a writer model (pi)
+
+*This guide's practice, not the docs':* the Claude teammates keep the judgment, and a cheap model writes the files. One process writes, so two edits never race, and the teammate that owns the task reruns the check itself.
+
+- **Lead:** keeps the pile, reruns every check, makes one commit per verified task. It writes no code.
+- **Claude teammate (Sonnet):** turns its task into a self-contained prompt file: goal, exact files, constraints, the check. It runs pi in the foreground, reads the output, and reruns the check itself. If the check fails, it writes the next round with the exact failure output. At most 5 rounds, then it reports blocked.
+- **pi with `opencode-go/deepseek-v4.1-flash`:** the only writer of code and repo files.
+- **Reviewer:** never uses pi and never edits.
+
+- `piw <workdir> <prompt-file>` runs `pi -p --no-session --model opencode-go/deepseek-v4.1-flash "$(cat <prompt-file>)"` in the workdir.
+- Keep the prompt files in a folder outside the repo, named `<project>-task-<id>-<round>.md`, so every round is auditable.
+- A heavy build can run on a second machine: a sync-and-run script (unzip-ng's `ekko-check`) tars the tree over ssh, runs the command there under `nice` with few build jobs, and brings the lockfile back. The code stays on the owner's machine, and commits are signed there.
+
+*Observed, one run* (unzip-ng, 2026-12-10): pi finished 9 of 9 code tasks in one round each. An independent reviewer still found 2 real bugs that pi's own tests passed, `argv[0]` holding the full path where it should hold `unzip`, and a lossy UTF-8 comparison hiding byte differences, plus 3 false claims in docs. So the reviewer, and the lead rerunning every check, are what make the method safe.
+
+Pitfalls, same run:
+
+- A teammate that runs pi in the background and goes idle is stalled. Run pi in the foreground, with a 600000 ms timeout.
+- The sync script must exclude pi's own state folder (`.pi/`), or the copy fails while pi writes to it.
+
+Not measured: the cost per task against a Builder writing the same code, and whether a task that needs a design decision goes as well.
 
 ## One coordinator per goal
 
