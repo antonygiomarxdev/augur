@@ -31,6 +31,25 @@ function projectIn(dir, config) {
   fs.writeFileSync(path.join(root, dir, 'config.json'), config);
   return root;
 }
+// A git repo whose origin/main holds .augur/config.json = refConfig (a string, or undefined for no config).
+// The working-tree copy is removed afterwards, so a test writes its own.
+function gitRepo(refConfig) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'pt-merge-'));
+  made.push(root);
+  const git = (args) => spawnSync('git', args, { cwd: root });
+  git(['init', '-q']);
+  git(['config', 'user.email', 't@t']);
+  git(['config', 'user.name', 't']);
+  if (typeof refConfig === 'string') {
+    fs.mkdirSync(path.join(root, '.augur'));
+    fs.writeFileSync(path.join(root, '.augur', 'config.json'), refConfig);
+    git(['add', '.augur/config.json']);
+  }
+  git(['commit', '-q', '--allow-empty', '-m', 'base']);
+  git(['update-ref', 'refs/remotes/origin/main', 'HEAD']);
+  if (typeof refConfig === 'string') fs.rmSync(path.join(root, '.augur', 'config.json'));
+  return root;
+}
 const bash = (command, cwd) => ({ tool_name: 'Bash', tool_input: { command }, cwd });
 const tool = (name, cwd) => ({ tool_name: name, tool_input: {}, cwd });
 function run(input) {
@@ -93,6 +112,24 @@ test('covers: merge/REQ-18/MG-1 mergeSetting ignores .puppeteering auto when .au
 
 test('covers: merge/REQ-18/MG-1 mergeSetting reads .puppeteering/config.json auto when .augur/config.json is absent', () => {
   assert.strictEqual(gate().mergeSetting(project('{"merge": "auto"}')), 'auto');
+});
+
+test('covers: merge/REQ-29 mergeSetting reads auto from origin/main when the working tree has no config', () => {
+  assert.strictEqual(gate().mergeSetting(gitRepo('{"merge": "auto"}')), 'auto');
+});
+
+test('covers: merge/REQ-29 mergeSetting reads owner from origin/main when the working tree says auto', () => {
+  const root = gitRepo('{"merge": "owner"}');
+  fs.mkdirSync(path.join(root, '.augur'), { recursive: true });
+  fs.writeFileSync(path.join(root, '.augur', 'config.json'), '{"merge": "auto"}');
+  assert.strictEqual(gate().mergeSetting(root), 'owner');
+});
+
+test('covers: merge/REQ-29 mergeSetting gives owner when origin/main has no config and the working tree says auto', () => {
+  const root = gitRepo(undefined);
+  fs.mkdirSync(path.join(root, '.augur'), { recursive: true });
+  fs.writeFileSync(path.join(root, '.augur', 'config.json'), '{"merge": "auto"}');
+  assert.strictEqual(gate().mergeSetting(root), 'owner');
 });
 
 // MG-2
