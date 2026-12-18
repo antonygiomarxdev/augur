@@ -33,9 +33,9 @@ flowchart LR
 ```
 
 1. **Brief.** Opus refines the brief with you until you approve it: the goal, what must be true, the files, the check, what is out of scope.
-2. **Work.** The lead delegates each piece to a Sonnet subagent (`augur:driver`) that drives a cheap writer, a headless coding CLI the project chose (pi, opencode or your own), which writes the code. The lead plans, reruns the check, reviews and commits, and stays free for you.
-3. **Check.** The session runs the brief's check and pastes its output. A report is a claim until a command proves it.
-4. **Review.** Scaled by risk. Low risk: the session reruns the check. Shared code, security, data or a public interface: a fresh reviewer that did not write the code.
+2. **Work.** The lead delegates each piece to a Sonnet subagent (`augur:auriga`) that drives a cheap writer, a headless coding CLI the project chose (pi, opencode or your own), which writes the code. The lead plans, reruns the check, reviews and commits, and stays free for you.
+3. **Check.** The lead reruns the brief's check and pastes its output. A report is a claim until a command proves it.
+4. **Review.** Scaled by risk. Low risk: the lead reruns the check. Shared code, security, data or a public interface: a fresh reviewer that did not write the code.
 5. **Learn.** A run that showed a rule wrong leaves at most one lesson. A rule changes only after a blind probe.
 
 When a step fails or does not fit, the session tells you in one line that starts with `Augur:`.
@@ -46,10 +46,10 @@ Subagents by default; an agent team only when workers must talk. Take the first 
 
 | If | Use |
 | --- | --- |
-| It is one piece of work | One `augur:driver` subagent, driving the writer |
+| It is one piece of work | One `augur:auriga` subagent, driving the writer |
 | A step needs a reader who has not seen the work, such as a review | One subagent |
 | The answer is spread over many files and only the conclusion matters | One subagent |
-| Two or more independent pieces on disjoint files | Parallel `augur:driver` subagents, one per piece |
+| Two or more independent pieces on disjoint files | Parallel `augur:auriga` subagents, one per piece |
 | Those workers must talk while they work | An agent team, with `cohors:team` |
 
 Workers are generic: no fixed roles. Which skill to take at each step is in [the guide](GUIDE.md#which-skill-which-shape).
@@ -67,7 +67,7 @@ The way of working behind them is in [`GUIDE.md`](GUIDE.md) and [`LESSONS.md`](L
 
 ## Quick start
 
-You need Claude Code, git, and one headless coding CLI on your `PATH` as the writer, such as [pi](https://github.com/earendil-works/pi) or [opencode](https://opencode.ai). Without one, the session writes the code itself. In Claude Code, send one prompt each:
+You need Claude Code, git, and one headless coding CLI on your `PATH` as the writer, such as [pi](https://github.com/earendil-works/pi) or [opencode](https://opencode.ai). Without one, the lead writes the code itself. In Claude Code, send one prompt each:
 
 ```
 /plugin marketplace add antonygiomarxdev/augur
@@ -103,7 +103,7 @@ specula watches all of this from outside the session's conversation, so you neve
 ## The idea in five rules
 
 1. **Agree the brief first.** Work that starts from a guess ends in rework.
-2. **One session by default.** A team costs tokens and gains nothing on one piece of work.
+2. **The lead delegates and stays free.** Each piece goes to one subagent that drives the writer; an agent team only when workers must talk.
 3. **A report is a claim.** Read the command and its output, then run the check again.
 4. **Whoever wrote it does not review it.** A session that did not watch the code being written is not swayed by the reasoning behind it.
 5. **What must hold goes in a hook.** A line in a document is advice. A hook runs every time.

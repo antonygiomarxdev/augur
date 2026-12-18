@@ -2,7 +2,7 @@
 
 <p align="center"><img src="../../assets/cohors.jpg" alt="The augur sends off three helpers, each carrying one wax tablet down its own path." width="100%"></p>
 
-Agent teams for Augur. Subagents are the default (`augur:driver`); cohors is for workers that must talk while they work.
+Agent teams for Augur. Subagents are the default (`augur:auriga`); cohors is for workers that must talk while they work.
 
 ## When to use it
 

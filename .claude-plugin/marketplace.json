@@ -15,7 +15,7 @@
     },
     {
       "name": "cohors",
-      "description": "Opt-in teams of generic workers, only when they pay.",
+      "description": "Agent teams of generic workers, only when workers must talk.",
       "source": "./plugins/cohors",
       "category": "productivity"
     },

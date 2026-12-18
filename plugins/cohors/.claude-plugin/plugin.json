@@ -1,5 +1,5 @@
 {
   "name": "cohors",
   "version": "1.1.0",
-  "description": "Cohors, the cohort: an opt-in team of generic workers, used only when pieces are independent, parallel work pays, or a fresh judge is needed."
+  "description": "Cohors, the cohort: an agent team of generic workers, used only when the workers must talk while they work. Independent pieces go to augur:auriga subagents."
 }

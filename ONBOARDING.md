@@ -41,7 +41,7 @@ From a local clone, pass the folder instead: `/plugin marketplace add C:\Users\<
 The rules are short. A session follows them in this order:
 
 1. **Brief.** Skill `augur:brief`. Opus and you refine one page: the goal, what must be true, the files, the check, what is out of scope. You approve it; the session never approves it itself. A one-line fix or a question needs no brief.
-2. **Work.** Skill `augur:work`. The session drives pi, which writes the code with a cheap model. The session reads the diff, runs the check and commits.
+2. **Work.** Skill `augur:work`. The lead delegates each piece to an `augur:auriga` subagent, which drives pi; pi writes the code with a cheap model. The lead reads the diff, reruns the check and commits.
 3. **Check.** The session pastes the check's output. A report is a claim until a command proves it.
 4. **Review.** Low risk: the session reruns the check. Shared code, security, data or a public interface: `augur:reviewer`, a fresh session that did not write the code.
 5. **Learn.** `memoria:reflect` records at most one lesson. A rule changes only after `memoria:probe`.
@@ -50,7 +50,7 @@ When a step fails or something does not fit, the session reports a line that sta
 
 **Merging.** You merge, unless `.puppeteering/config.json` in your project says `{ "merge": "auto" }`. See [Merge setting](GUIDE.md#merge-setting).
 
-**Subagents by default, a team only when needed.** The lead delegates each piece to an `augur:driver` subagent and stays free. `cohors:team` is for workers that must talk while they work. See [`GUIDE.md`](GUIDE.md#when-a-team-pays).
+**Subagents by default, a team only when needed.** The lead delegates each piece to an `augur:auriga` subagent and stays free. `cohors:team` is for workers that must talk while they work. See [`GUIDE.md`](GUIDE.md#when-a-team-pays).
 
 Rules a new session breaks most often:
 

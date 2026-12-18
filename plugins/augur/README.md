@@ -17,8 +17,8 @@ It injects the rules at session start, reminds the flow on each work prompt, and
 | Name | Does |
 | --- | --- |
 | `augur:brief` | Refines a brief with the owner until the owner approves it |
-| `augur:work` | The lead delegates each piece to `augur:driver`, which drives the project's writer, a headless coding CLI that writes the code |
-| `augur:driver` | A Sonnet subagent that drives the writer for one piece, runs the check and reports. Does not commit |
+| `augur:work` | The lead delegates each piece to `augur:auriga`, which drives the project's writer, a headless coding CLI that writes the code |
+| `augur:auriga` | A Sonnet subagent that drives the writer for one piece, runs the check and reports. Does not commit |
 | `augur:writer-pi`, `augur:writer-opencode` | How to run one round of pi or opencode headless, read its cost and tell when it failed |
 | `augur:reviewer` | A fresh review of a pushed head, never by the author. Returns PASS or FAIL, each finding citing a row or a failed gate |
 

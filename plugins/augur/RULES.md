@@ -7,14 +7,14 @@ If you are a subagent or a teammate, this is not for you: do your piece, report,
 ## The flow
 
 1. **Brief.** Before multi-step work, refine a brief with the owner: the goal in one line, what must be true and for whom, the files, the check that proves it, and what is out of scope. Skill: `augur:brief`. The owner approves the brief; you never approve it yourself. A one-line fix, a question or a one-file read needs no brief.
-2. **Work.** The lead delegates: it does not write the code and does not wait on the writer. Each piece goes to one Sonnet subagent (`augur:driver`) that drives the project's writer (a headless coding CLI such as pi or opencode, set in `.augur/config.json`), runs the check and reports. Skill: `augur:work`. The lead plans, reviews, commits and stays free for the owner.
+2. **Work.** The lead delegates: it does not write the code and does not wait on the writer. Each piece goes to one Sonnet subagent (`augur:auriga`) that drives the project's writer (a headless coding CLI such as pi or opencode, set in `.augur/config.json`), runs the check and reports. Skill: `augur:work`. The lead plans, reviews, commits and stays free for the owner.
 3. **Check.** Run the brief's check and paste its output. A report is a claim until a command proves it.
 4. **Review.** Scale the review by risk. Low risk: your own rerun of the check. Shared code, security, data or a public interface: a fresh reviewer that did not write the code (`augur:reviewer`).
 5. **Learn.** When a run shows a rule wrong, or the process did not fit, say so to the owner, and record at most one lesson (skill: `memoria:reflect`). A rule changes only on a probe (skill: `memoria:probe`).
 
 ## Subagents by default, a team only when needed
 
-- Each piece of work goes to one `augur:driver` subagent. Independent pieces on disjoint files run in parallel, one subagent each.
+- Each piece of work goes to one `augur:auriga` subagent. Independent pieces on disjoint files run in parallel, one subagent each.
 - A fresh judge is its own subagent (`augur:reviewer`).
 - An agent team (`cohors:team`) only when the workers must talk while they work: it is the most token-heavy shape. Say why.
 

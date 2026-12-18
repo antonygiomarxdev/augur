@@ -1,13 +1,13 @@
 ---
 name: team
-description: Use only when the workers of an approved brief must talk to each other while they work (a shared contract, a hand-off). Starts an agent team of generic workers that each own one piece end to end. Not the default - independent pieces go to augur:driver subagents.
+description: Use only when the workers of an approved brief must talk to each other while they work (a shared contract, a hand-off). Starts an agent team of generic workers that each own one piece end to end. Not the default - independent pieces go to augur:auriga subagents.
 ---
 
 # Team (only when workers must talk)
 
-The default is subagents: the lead delegates each piece to one `augur:driver` (see `augur:work`), in parallel when pieces are independent. An agent team is the most token-heavy shape: each teammate rereads the context and they message each other. A fixed role split cost about 55% more for no gain (Anthropic, "Unhobbling agent harnesses"). Use a team only when the workers must talk while they work, and say why.
+The default is subagents: the lead delegates each piece to one `augur:auriga` (see `augur:work`), in parallel when pieces are independent. An agent team is the most token-heavy shape: each teammate rereads the context and they message each other. A fixed role split cost about 55% more for no gain (Anthropic, "Unhobbling agent harnesses"). Use a team only when the workers must talk while they work, and say why.
 
-Independent pieces, parallel gain or a fresh judge need no team: use `augur:driver` or `augur:reviewer` subagents.
+Independent pieces, parallel gain or a fresh judge need no team: use `augur:auriga` or `augur:reviewer` subagents.
 
 ## How
 
