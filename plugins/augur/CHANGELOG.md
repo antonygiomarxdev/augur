@@ -1,5 +1,25 @@
 # puppet-teams
 
+## 2.0.0
+
+### Major Changes
+
+- 16f1a6f: Rename puppet-teams to Augur. One session works and pi writes; teams are opt-in. New skills brief, work and team; the agent-teams skill, the tester agent and the TeammateIdle hook are removed. The prompt hook recalls the flow and asks for an Augur: line when a step fails or does not fit. Old installs: uninstall puppet-teams@puppeteering and puppet-monitor@puppeteering, remove the puppeteering marketplace, then add this repo and install augur@augur.
+
+### Minor Changes
+
+- f27af7e: Roles carry Latin names. Agents: `augur:reviewer` is now `augur:censor`, `memoria:judge` is `memoria:iudex`, `memoria:reflector` is `memoria:annalis`. Skills: `augur:writer-pi` and `augur:writer-opencode` are `augur:scriba-pi` and `augur:scriba-opencode`. In `.augur/config.json` the key `writer` is now `scriba`, and the run log `.augur/writer.md` is `.augur/scriba.md`; the old key and log are read only when the new ones are missing. Upgrade: rename the key and the log file, rename any project scriba skill folder `.claude/skills/writer-<name>/` to `.claude/skills/scriba-<name>/` (the old folder no longer resolves), and call the agents and skills by their new names.
+- c055c8c: The lead delegates each piece to a new `augur:auriga` Sonnet subagent that drives a bare headless writer (pi with stdin closed, no extensions, the opencode-go key from `opencode-console token`) on the latest DeepSeek Flash. Agent teams only when workers must talk.
+- 597e192: `augur:work` hands the writer one small spec, one prompt per file, and a spec that does not fit one run is split in Scriptorium, not padded in the prompt. `.augur/writer.md` becomes the run log: one line per writer run with the spec id, review rounds and whether the writer asked instead of finishing; with Scriptorium a failed or asked run also gets a row in `docs/metrics/rework.md`.
+- 3b42206: The writer is the project's choice. `augur:work` is a guide any headless coding CLI can meet; new skills `augur:writer-pi` and `augur:writer-opencode` say how to run one round of each, and a project adds its own as a `writer-<name>` project skill. Each project keeps its writer, model and merge setting in `.augur/config.json`, and what worked in `.augur/writer.md`. The merge gate reads `.augur/config.json`, and still reads `.puppeteering/config.json` when the new file does not exist.
+
+### Patch Changes
+
+- 99ca827: In a project that uses Scriptorium, `augur:brief` saves the brief as a request (REQ), with its criteria, check and scope as sections; the small specs come after.
+- 7278d51: When Augur itself fails, the session drafts a field report for the Augur repo and publishes it once the owner says yes.
+- 089bbcf: The merge gate reads the merge setting from the remote default branch, not the working tree: a stale checkout no longer blocks an auto merge, and a branch cannot set auto for itself.
+- 96e70a2: `augur:brief` keeps a brief to one screen, with each criterion one line that passes or fails on its own. `augur:writer-pi` sends one file per prompt, since long multi-file prompts can hang, and judges a round by the file, not the exit code.
+
 ## 0.5.0
 
 ### Minor Changes
