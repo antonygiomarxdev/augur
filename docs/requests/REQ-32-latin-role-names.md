@@ -54,3 +54,4 @@ Short path: `tools/smoke.sh`
 Short path: `docs/DECISIONS.md`
 Short path: `docs/requests/REQ-32-latin-role-names.md`
 Short path: `.changeset/latin-role-names.md`
+Short path: `.changeset/latin-names-round-2.md`
