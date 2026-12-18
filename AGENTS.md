@@ -17,6 +17,7 @@ The rules are **injected by the `augur` plugin** from `plugins/augur/RULES.md`. 
 | `plugins/specula/` | The monitor: the office page and the band |
 | `office-app/` | Office source (Phaser + React). `plugins/specula/office/index.html` is generated: never edit it |
 | `tools/` | Repo checks |
+| `DESIGN.md` | Visual language and tokens; apply with the project skill `augur-design` |
 
 ## Commands
 
@@ -25,7 +26,7 @@ The rules are **injected by the `augur` plugin** from `plugins/augur/RULES.md`. 
 | `node --test plugins/augur/hooks/*.test.js plugins/augur/agents/*.test.js` | repo root | Core tests |
 | `claude plugin test plugins/specula` | repo root | Monitor tests |
 | `npm test`, `npm run build` | `office-app` | Office tests, then write the office page into specula |
-| `bun ~/.claude/plugins/cache/scriptorium/scriptorium/0.2.0/scripts/check.ts status` | repo root | The document chain's status |
+| `bun ~/.claude/plugins/cache/scriptorium/scriptorium/0.16.3/scripts/check.ts status` | repo root | The document chain's status |
 
 ## Document rules
 
