@@ -8,7 +8,7 @@ import { CLICKS, DURATION, ZOOM, stateScript } from './story.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const app = resolve(here, '../..')
-const built = resolve(app, '../mods/puppet-monitor/office/index.html')
+const built = resolve(app, '../plugins/specula/office/index.html')
 const out = join(app, 'dist/video')
 const site = join(out, 'site') // a copy of the build, so a rebuild during the take cannot change it
 const arg = n => process.argv.find(a => a.startsWith(`--${n}=`))?.slice(n.length + 3)

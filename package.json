@@ -1,12 +1,12 @@
 {
-  "name": "puppeteering",
+  "name": "augur",
   "private": true,
   "workspaces": [
-    "mods/*"
+    "plugins/*"
   ],
   "scripts": {
     "changeset": "changeset",
-    "release:version": "changeset version && node -e \"const f='mods/puppet-teams/.claude-plugin/plugin.json',p=require('./mods/puppet-teams/package.json'),m=JSON.parse(require('fs').readFileSync(f));m.version=p.version;require('fs').writeFileSync(f,JSON.stringify(m,null,2)+'\\n')\""
+    "release:version": "changeset version && node -e \"const f='plugins/augur/.claude-plugin/plugin.json',p=require('./plugins/augur/package.json'),m=JSON.parse(require('fs').readFileSync(f));m.version=p.version;require('fs').writeFileSync(f,JSON.stringify(m,null,2)+'\\n')\""
   },
   "devDependencies": {
     "@changesets/cli": "^3.0.3"

@@ -4,9 +4,9 @@ One word per thing. A check fails when an `Avoid` word appears in a document und
 
 | Term | Meaning | Avoid |
 |---|---|---|
-| Coordinator | The session that splits one goal, writes the tasks, assigns, verifies and commits. The platform calls it the team lead (D-15); the root documents keep "lead" for now (D-23) | manager, boss |
-| Teammate | A session with a role (builder, reviewer, researcher, ops) that takes the next free task for its role and reports with evidence | worker, minion |
-| Owner | The person who gives one goal to a coordinator and reads what the team did | customer |
-| Pile | The shared list of tasks, each with an owner, a role and its dependencies | backlog, queue |
-| Report | What a teammate says it did. A claim until someone reruns the check | status update |
-| Add-on | One of the two packages of the product: the rules (puppet-teams) or the monitor (puppet-monitor) | extension |
+| Session | The one Claude Code session that does a piece of work: refines the brief with the owner, drives the writer model, checks and commits. When a team is opt-in it also leads it (the platform calls that the team lead) | manager, boss |
+| Teammate | A generic session that owns one piece end to end, only in an opt-in team (cohors). It has no fixed role | worker, minion |
+| Owner | The person who agrees the brief with the session and reads what it did | customer |
+| Pile | The shared task list of an opt-in team: one task per independent piece, with its dependencies | backlog, queue |
+| Report | What a session or teammate says it did. A claim until a command proves it | status update |
+| Plugin | One of the four Claude Code plugins of Augur: augur, cohors, memoria, specula | extension |

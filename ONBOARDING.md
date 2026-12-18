@@ -1,101 +1,68 @@
 # Onboarding
 
-Read this first if you are a Claude Code session, or a person, about to use puppeteering. It covers setup, leading a team, reading the office, and working on this repo. The rules themselves are in [`GUIDE.md`](GUIDE.md). This page points to them and adds what to do on day one.
+Read this first if you are a Claude Code session, or a person, about to use Augur. It covers setup, the flow, reading the office, and working on this repo. The rules themselves are in [`GUIDE.md`](GUIDE.md) and [`plugins/augur/RULES.md`](plugins/augur/RULES.md). This page points to them and adds what to do on day one.
 
-Puppeteering has two parts:
+Augur ships four plugins:
 
-| Part | What it is | Where |
+| Plugin | What it is | Where |
 | --- | --- | --- |
-| The method | How one lead runs a team of agents: a shared pile of tasks, independent review, every claim checked | [`GUIDE.md`](GUIDE.md), [`LESSONS.md`](LESSONS.md) |
-| The monitor | puppet-monitor, a mod that shows what every agent is doing without asking the lead: an office in the browser and a band above the prompt | [`mods/puppet-monitor/`](mods/puppet-monitor) |
+| augur | The core: the rules, the reminder hook, the merge gate, the skills `brief` and `work`, the agent `reviewer` | [`plugins/augur/`](plugins/augur) |
+| cohors | Optional: the skill `team`, for the rare work that needs a team | [`plugins/cohors/`](plugins/cohors) |
+| memoria | Optional: lessons and blind probes of rule changes | [`plugins/memoria/`](plugins/memoria) |
+| specula | Optional: shows what every agent is doing, with an office in the browser and a band above the prompt | [`plugins/specula/`](plugins/specula) |
 
 ## 1. Set up once
 
-Tested on Claude Code 2.1.327. You also need git, and Node with npm to build the office. The sprite exporter and the video recorder need Chrome or Edge.
-
-Clone this repo to `~/dev/puppeteering`. The `CLAUDE.md` lines below use that path; change them if you clone elsewhere.
-
-**Settings.** Merge [`setup/settings.json`](setup/settings.json) into `~/.claude/settings.json`:
-
-```json
-{
-  "env": {
-    "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1",
-    "CLAUDE_CODE_ENABLE_TODO_TOOLS": "1"
-  }
-}
-```
-
-The first variable turns on agent teams. The second gives the shared task list on current models. Without the second, a team has no pile.
+Tested on Claude Code 2.1.327. You also need git and pi on your `PATH`. Building the office needs Node with npm. The sprite exporter and the video recorder need Chrome or Edge.
 
 **Install the plugins.** Send these as prompts, one at a time:
 
 ```
-/plugin marketplace add antonygiomarxdev/puppeteering
-/plugin install puppet-teams@puppeteering
-/plugin install puppet-monitor@puppeteering
+/plugin marketplace add antonygiomarxdev/augur
+/plugin install augur@augur
 ```
 
-From a local clone, pass the folder instead: `/plugin marketplace add C:\Users\<you>\dev\puppeteering`. After changing a plugin, run `/reload-plugins`.
+From a local clone, pass the folder instead: `/plugin marketplace add C:\Users\<you>\dev\augur`. Add the optional plugins with `/plugin install cohors@augur`, `/plugin install memoria@augur` and `/plugin install specula@augur`. After changing a plugin, run `/reload-plugins`.
 
-- **puppet-teams** points every session here. At each start, resume, `/clear` and compaction, it adds the agent-teams rules to the session's context, with the path to this page; it adds a short reminder to each work prompt in the main session; and it sends an idle teammate back to its open task (`TeammateIdle`). A teammate is told to skip the rules. See [`mods/puppet-teams/README.md`](mods/puppet-teams/README.md).
-- **puppet-monitor** is the office and the band, below.
+**augur** points every session at the rules. At each start, resume, `/clear` and compaction, it adds `RULES.md` to the session's context. It adds a short reminder of the flow to each work prompt in the main session. A subagent or teammate is told to skip the rules. See [`plugins/augur/README.md`](plugins/augur/README.md).
 
-Nothing else is set per project. In every session, in any repo, the monitor picks up:
+**specula** is the office and the band, below. In every session, in any repo, it picks up:
 - the project, from the session's folder;
 - the lead and each agent or teammate, with its name, type, description and status;
 - every tool call, with its file or command, duration and outcome;
-- the shared task list: who created, took and finished each task;
+- the shared task list, when a team uses one: who created, took and finished each task;
 - messages between agents, and final reports;
 - alerts: stuck, looping, quiet.
 
-## 2. At the start of a session
+**Teams (optional).** Only if you install cohors and want agent teams, merge [`setup/settings.json`](setup/settings.json) into `~/.claude/settings.json`. It sets `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1` and `CLAUDE_CODE_ENABLE_TODO_TOOLS=1`. The flow does not need them.
 
-1. Check that `TaskList` answers. If it does not, the task list is off: see step 1.
-2. Read [`GUIDE.md`](GUIDE.md). Read [`LESSONS.md`](LESSONS.md) for what went wrong before.
-3. Look for the puppets band above the prompt. Press **Office** to open this session's office in the browser.
+## 2. Use the flow
 
-## 3. Lead a team
+The rules are short. A session follows them in this order:
 
-The full rules are in [`GUIDE.md`](GUIDE.md). These are the ones a new lead breaks most often:
+1. **Brief.** Skill `augur:brief`. Opus and you refine one page: the goal, what must be true, the files, the check, what is out of scope. You approve it; the session never approves it itself. A one-line fix or a question needs no brief.
+2. **Work.** Skill `augur:work`. The session drives pi, which writes the code with a cheap model. The session reads the diff, runs the check and commits.
+3. **Check.** The session pastes the check's output. A report is a claim until a command proves it.
+4. **Review.** Low risk: the session reruns the check. Shared code, security, data or a public interface: `augur:reviewer`, a fresh session that did not write the code.
+5. **Learn.** `memoria:reflect` records at most one lesson. A rule changes only after `memoria:probe`.
+
+When a step fails or something does not fit, the session reports a line that starts with `Augur:`. Read those lines: they are how the rules improve.
+
+**Merging.** You merge, unless `.puppeteering/config.json` in your project says `{ "merge": "auto" }`. See [Merge setting](GUIDE.md#merge-setting).
+
+**Teams are opt-in.** `cohors:team` is for independent pieces on disjoint files, real parallel gain, or a fresh judge. See [`GUIDE.md`](GUIDE.md#when-a-team-pays).
+
+Rules a new session breaks most often:
 
 | Rule | Why |
 | --- | --- |
-| The lead delegates teammates' tasks and waits for them; it reads one file or runs one command only to verify | [Roles](GUIDE.md#roles) |
-| Builders, reviewers and researchers on Sonnet; Haiku only for a mechanical one-file task; Ops on Haiku. The lead verifies, commits and pushes; teammates never commit | [Roles](GUIDE.md#roles) |
-| Each task names its files, and no two running tasks share a file | Two teammates in one file overwrite each other |
-| A task carries its whole brief: goal, files, how to check, "report to team-lead, do not commit" | A teammate does not see the lead's conversation |
-| Dependencies go on the task (`addBlockedBy`) | A blocked task is not taken |
-| A report is a claim: rerun the tests and look at the screenshots yourself before you commit | [Verify, do not relay](GUIDE.md#verify-do-not-relay) |
-| A mutant runs on a copy of the code, never the live file | A mutant is a write; it clobbered a builder once |
+| Report command output, not "it works" | A report is a claim: [Verify, do not relay](GUIDE.md#verify-do-not-relay) |
 | Never kill a process by name (`taskkill /IM`, `pkill`); kill only the PIDs you started | It closed the owner's browser once |
-| One commit per verified task, in English, with no attribution lines (no `Co-Authored-By`, no session link) | This repo's rule |
-| `npm run build` rewrites the generated `mods/puppet-monitor/office/index.html`. It is not a task's file: the lead rebuilds it from all sources before committing | Two UI tasks would otherwise collide on it |
+| One commit per verified piece, in English, with no attribution lines (no `Co-Authored-By`, no session link) | This repo's rule |
+| A mutant runs on a copy of the code, never the live file | A mutant is a write; it clobbered a worker once |
+| `npm run build` rewrites the generated `plugins/specula/office/index.html`. Never edit that file; rebuild it from all sources before committing | Two UI changes would otherwise collide on it |
 
-**Talking to teammates.** These come from [`LESSONS.md`](LESSONS.md):
-- A finished teammate reads every new message as its old task. Say "new task N, not task M again", and name the subject.
-- A redirect to a running task goes into the task's description (`TaskUpdate`), and also into a message. The teammate reads it with `TaskGet`.
-- A shutdown goes alone, as `{"type": "shutdown_request"}`, with nothing else in the message.
-- An idle notification can be an old message arriving late. Check the time and the task list before acting on it.
-
-**Name teammates by role.** The office dresses each agent by what it does. It reads the agent's type first, then whole words in its name, then words in its description. Put the role in the name, such as `builder`, `reviewer`, `designer`, `researcher`, `planner` or `ops`. A name with no role word shows as a Helper, with a scarf.
-
-The type wins over the name. A teammate has type `teammate`, which is not a role, so its name decides. A subagent of type `general-purpose` always shows as a Builder, whatever its name; give it a role type (`builder`, `reviewer`, `designer`, `researcher`) to change that.
-
-| Archetype | Found by | Costume |
-| --- | --- | --- |
-| Conductor | the lead | crown, bow tie, baton |
-| Builder | build, implement, fix, code, scaffold; type `general-purpose` | hard hat |
-| Designer | design, art, sprite, ui, css | beret, brush |
-| Reviewer | review, audit, verify, test, qa | glasses, clipboard |
-| Researcher | research, explore, investigate; type `Explore` | cap, magnifier |
-| Planner | plan, architect, spec; type `Plan` | headband, blueprint |
-| Ops | deploy, release, ci, infra | headphones, wrench |
-| Helper | anything else | scarf |
-
-The full table is in [`docs/monitor/ux/UX-01-characters.md`](docs/monitor/ux/UX-01-characters.md).
-
-## 4. Read the office
+## 3. Read the office
 
 Press **Office** in the band, or run `/office`. The browser opens `office/open-<session>.html`, which redirects to this session's page. Every session has its own state file, so two repos never mix.
 
@@ -104,6 +71,8 @@ Read it in this order:
 2. **Click a card, or a critter.** A drawer opens with the agent's timeline: each call with its duration and ok or error, the messages it sent and received, the files it edited, and the tasks it took and finished. A Code Mode script shows as one "Code" entry with its calls inside it.
 3. **History**, under the panel: every task created, taken and done, with who and when.
 4. **The map.** It is for a glance: who is awake, who walks to report. Agents sleep when they have no task. Fake office staff (HR, the boss's pet, an intern) walk around for fun; they are pale and unnamed, and never count as agents.
+
+The office dresses each agent by what it does. It reads the agent's type first, then whole words in its name, then words in its description. A name with no role word shows as a Helper, with a scarf. The full table is in [`docs/monitor/ux/UX-01-characters.md`](docs/monitor/ux/UX-01-characters.md).
 
 Page options:
 
@@ -116,7 +85,7 @@ Page options:
 
 What the office cannot show: thinking text, progress as a percentage, and full detail for teammates in split panes (tmux). An alert says where to look; it is not proof that something is wrong.
 
-## 5. Mind the OS and the surface
+## 4. Mind the OS and the surface
 
 Everything built here must work on Windows, macOS and Linux, in the terminal and in the desktop app. Known differences:
 
@@ -128,14 +97,16 @@ Everything built here must work on Windows, macOS and Linux, in the terminal and
 | Desktop app, vscode, mobile | A non-https Link draws as plain text. A Markdown `file:` link works |
 | Any surface | The engine rejects a bare `$.session` read: wrap the call in a try |
 
-Each brief names the OS and the surface. Each fix is checked on more than one, or says which it was not checked on. The mod's README has a "Where it runs" table.
+Each brief names the OS and the surface. Each fix is checked on more than one, or says which it was not checked on. The specula README has a "Where it runs" table.
 
-## 6. Work on this repo
+## 5. Work on this repo
 
 | Path | What |
 | --- | --- |
-| `mods/puppet-monitor/hooks/` | The mod: `register.tsx` (hooks, band, state file), `theatre.ts` (pure state logic), tests |
-| `mods/puppet-monitor/office/index.html` | The built office page. Do not edit it; it is generated |
+| `plugins/augur/` | The core: `RULES.md`, `hooks/`, `skills/`, `agents/` |
+| `plugins/cohors/`, `plugins/memoria/` | The skills and agents of each plugin |
+| `plugins/specula/hooks/` | The monitor: `register.tsx` (hooks, band, state file), `theatre.ts` (pure state logic), tests |
+| `plugins/specula/office/index.html` | The built office page. Do not edit it; it is generated |
 | `office-app/` | The office source: Phaser 3 scene, React HUD, Vite, TypeScript |
 | `office-app/src/office/` | Pure rules: archetypes, moods, seats, extras, shiny |
 | `office-app/src/scene/` | The Phaser scene: layout, costumes, themes, labels |
@@ -150,28 +121,30 @@ Commands:
 
 | Command | Where | Does |
 | --- | --- | --- |
-| `claude plugin test .` | `mods/puppet-monitor` | Mod tests |
-| `claude plugin validate .` | `mods/puppet-monitor` | Checks the mod's hooks and manifest |
+| `node --test plugins/augur/hooks/*.test.js plugins/augur/agents/*.test.js` | repo root | Core tests |
+| `claude plugin test plugins/specula` | repo root | Monitor tests |
+| `claude plugin validate plugins/specula` | repo root | Checks the monitor's hooks and manifest |
 | `npm test` | `office-app` | Office tests |
-| `npm run build` | `office-app` | Typecheck, then write the office page into the mod |
+| `npm run build` | `office-app` | Typecheck, then write the office page into specula |
 | `node office-app/tools/sprite-export/export.mjs` | repo root | All sprite sheets |
 | `node office-app/tools/demo-video/record.mjs --size=square --theme=christmas` | repo root | A 31 s demo MP4 |
 
-To see the office without a live team, write a fake `state-x.js` next to `index.html` and open `index.html?s=x`. `office-app/tools/demo-video/story.mjs` builds full fake states you can copy. The file must not declare a top-level `const` or `let`, because the loader re-adds it every second: wrap it in an IIFE.
+To see the office without a live session, write a fake `state-x.js` next to `index.html` and open `index.html?s=x`. `office-app/tools/demo-video/story.mjs` builds full fake states you can copy. The file must not declare a top-level `const` or `let`, because the loader re-adds it every second: wrap it in an IIFE.
 
-**Versions.** The version lives in `mods/puppet-monitor/.claude-plugin/plugin.json`, and `office-app/package.json` mirrors it; a test fails if they differ. Add each change to `mods/puppet-monitor/CHANGELOG.md` under `## Unreleased`, in the same commit. See [`CONTRIBUTING.md`](CONTRIBUTING.md#versions).
+**Versions.** Each plugin keeps its version in `.claude-plugin/plugin.json`, and `office-app/package.json` mirrors specula's; a test fails if they differ. Add each change to the plugin's `CHANGELOG.md` under `## Unreleased`, in the same commit. See [`CONTRIBUTING.md`](CONTRIBUTING.md#versions).
 
-## 7. When something is wrong
+## 6. When something is wrong
 
 | Symptom | Cause and fix |
 | --- | --- |
 | The office page is blank or does not update | It was opened without `?s=` and is reading an old `state.js`. Press Office, or open `office/open-<session>.html`. Hard reload with Ctrl+F5 after a rebuild |
 | The header says "no session picked" | Same cause: there is no `?s=`, or the state is stale |
-| The header says "cannot load state-<key>.js" | That session has not written its file yet, or the mod is not loaded: run `/reload-plugins` |
-| No band above the prompt | The mod is not installed or not enabled: `/plugin` |
-| `TaskList` does not answer | `CLAUDE_CODE_ENABLE_TODO_TOOLS` is not set |
-| A teammate redoes a finished task | It read a new message as its old task. Name the new task by number and subject |
+| The header says "cannot load state-<key>.js" | That session has not written its file yet, or specula is not loaded: run `/reload-plugins` |
+| No band above the prompt | specula is not installed or not enabled: `/plugin` |
+| No rules at session start | augur is not installed or not enabled: `/plugin`. |
+| The session never mentions pi | pi is not on `PATH`. The session says so with an `Augur:` line and writes the code itself |
+| `TaskList` does not answer in a team | `CLAUDE_CODE_ENABLE_TODO_TOOLS` is not set |
 | No thinking text on a card | A mod receives thinking blocks with empty text in Claude Code 2.1.327, even with `showThinkingSummaries`. The card shows that an agent is thinking and for how long, not what |
-| Code Mode does not start | [Code Mode](https://code.claude.com/docs/en/code-mode) refuses "an installed mod that checks tool calls", and this mod hooks `tool.call`. Start `claude` with `CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=1` (from that page) and read the line at the top of the session. Whether this mod blocks it is not settled |
+| Code Mode does not start | [Code Mode](https://code.claude.com/docs/en/code-mode) refuses "an installed mod that checks tool calls", and specula hooks `tool.call`. Start `claude` with `CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=1` (from that page) and read the line at the top of the session. Whether specula blocks it is not settled |
 
-Not verified yet: teammates in split panes, Code Mode with the mod installed, and macOS and Linux.
+Not verified yet: teammates in split panes, Code Mode with specula installed, and macOS and Linux.
