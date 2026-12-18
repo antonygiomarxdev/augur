@@ -48,6 +48,8 @@ Who merges a pull request is set per project in `.augur/config.json`, in the pro
 - `owner`, the default: the agents review the pull request and the reviewer ends with `Merge: recommend` or `Merge: do not merge`; you merge. A missing or unreadable file, a missing key or any other value also means `owner`.
 - `auto`: the session merges once the gates and the review pass.
 
+The gate reads the file from the remote default branch (`origin/HEAD`, else `origin/main`, else `origin/master`), not from the working tree, so a stale checkout cannot turn `auto` into `owner` and a branch cannot give itself `auto`. Without git or a remote it reads the working tree. It never fetches: a ref that was never fetched, or has no config file, means `owner`.
+
 Under `owner`, `hooks/merge-gate.js` runs on `PreToolUse` and denies a Bash command that holds the word `push` with `main` or `master`, or the word `merge` with `gh` or `pulls`, in any case, with quotes, backslashes, braces and `$` ignored; and any tool whose name ends in `merge_pull_request` or `enable_pr_auto_merge`. It reads words, not shell syntax, on purpose: every attempt to parse bash left a new way around it. So `gh pr merge 3`, `git push origin main` and `bash -c "git push origin main"` are denied, and so is a commit message that only mentions a push to main: the agent is told to rewrite it.
 
 What the hook cannot see: a branch name held in a variable or produced by a command, a git alias, a bare `git push` while on main, and a merge made through the API by another program. It is a guard rail for the agents, not a lock.
