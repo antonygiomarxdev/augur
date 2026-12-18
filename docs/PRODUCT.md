@@ -120,7 +120,7 @@ Set by the owner on 2026-11-20 (D-9). Criteria 2 to 4 still hold:
 
 2. No two agents take the same task in a run: no double claim, by two teammates or by two sessions. Measured per run from the task files and LESSONS.
 3. No task is built twice in a run. Measured per run from the task files and the branches.
-4. The owner knows what each agent is doing without asking the session. Judged by the owner on a real run.
+4. The owner knows what each agent is doing without asking the session. Not met today: no monitor ships (REQ-34). Judged by the owner on a real run when one returns.
 
 Criterion 1 ("a fresh session in any project starts the pile and a team on a multi-step prompt, in 3 of 3 probes") is overturned by REQ-20: a team is no longer the default. Its replacement is Q-20.
 

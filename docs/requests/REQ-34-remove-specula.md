@@ -22,7 +22,7 @@ The office is a large piece the owner does not use now: 113 files, a Phaser and 
 - Requests, decisions, changelogs, lessons and approved specs keep the old text.
 
 ## Check
-`git grep -niE "specula|office-app|office page" -- . ':!docs/requests' ':!docs/DECISIONS.md' ':!**/CHANGELOG.md' ':!LESSONS.md' ':!docs/retro' ':!docs/merge' ':!docs/method' ':!docs/ops' ':!docs/roles'` prints nothing; `node --test plugins/augur/hooks/*.test.js plugins/augur/agents/*.test.js` prints `fail 0`; `bash tools/smoke.sh` passes; `check.ts status` passes; both JSON manifests parse.
+`git grep -niE "specula|office-app|office page" -- . ':!docs/requests' ':!docs/DECISIONS.md' ':!**/CHANGELOG.md' ':!LESSONS.md' ':!docs/retro' ':!docs/merge' ':!docs/method' ':!docs/ops' ':!docs/roles' ':!.changeset' | grep -v REQ-34` prints nothing (the two PRODUCT lines that record the removal carry "REQ-34"); `node --test plugins/augur/hooks/*.test.js plugins/augur/agents/*.test.js` prints `fail 0`; `bash tools/smoke.sh` passes; `check.ts status` passes; both JSON manifests parse.
 
 ## Out of scope
 A new monitor. Users who installed specula uninstall it themselves: `/plugin uninstall specula@augur`.
@@ -50,4 +50,5 @@ Short path: `.gitignore`
 Short path: `.claude-plugin/marketplace.json`
 Short path: `plugins/augur/README.md`
 Short path: `.changeset/remove-specula.md`
+Short path: `.changeset/remove-specula-round-2.md`
 Short path: `docs/requests/REQ-34-remove-specula.md`
