@@ -4,6 +4,9 @@ All notable changes to puppet-monitor. Versions follow [SemVer](https://semver.o
 
 ## Unreleased
 
+### Changed
+- The office page and its session files (`state-<session>.js`, `open-<session>.html`) live in `~/.claude/specula/office/`, not in the plugin folder: a plugin loaded from a repo no longer writes into the repo, and a session that read a state file is no longer shown each rewrite (REQ-25).
+
 ### Added
 - Thinking has its own place, apart from what an agent says. Each loop keeps its last thinking block (`thinking: { since, at, end?, text? }`) and its timeline gets a `thought` entry. The Team card shows a dim, italic 💭 line, "thinking… 4s" live while the block is open, and the drawer has a Thinking section with a "more" control for long text. The engine sends thinking without text today, so the line shows the time.
 - A REPL script (Code Mode) is one timeline entry, "Code: <first line>", with the calls it made nested under it; its desk shows "Running code (N calls)". The `code` tool kind is new.

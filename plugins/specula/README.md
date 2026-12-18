@@ -13,7 +13,7 @@ An office in the browser that shows your agents at work, and a band above the pr
 
 Send them as two prompts. A band above the prompt then counts your agents and shows any alert, with an **Office** button.
 
-`/office` or the button opens the agents as an office in the browser: each agent is a small orange critter at its own desk, typing while it works, and the lead wears a crown. When an agent ends its turn or sends a message, it walks to whoever it reports to, says the first line in a bubble, and walks back. An agent with no task in progress sleeps (eyes closed, "z" letters, screen off) and wakes when it takes one. The page reads `office/state-<session>.js`, which the mod rewrites every second, so it needs no server. The button opens `office/open-<session>.html`, a small page that redirects to the office with that session's key: Windows drops the `?s=` of a file link it hands to the browser.
+`/office` or the button opens the agents as an office in the browser: each agent is a small orange critter at its own desk, typing while it works, and the lead wears a crown. When an agent ends its turn or sends a message, it walks to whoever it reports to, says the first line in a bubble, and walks back. An agent with no task in progress sleeps (eyes closed, "z" letters, screen off) and wakes when it takes one. The page reads `office/state-<session>.js`, which the mod rewrites every second, so it needs no server. These files live in `~/.claude/specula/office/`, where the mod copies the office page when it changed, so a plugin loaded from a repo leaves nothing in the repo; with no `HOME` or `USERPROFILE`, or when the copy fails, they stay in the plugin's `office/` folder. The button opens `office/open-<session>.html`, a small page that redirects to the office with that session's key: Windows drops the `?s=` of a file link it hands to the browser.
 
 You read it; you do not have to operate it.
 
@@ -40,7 +40,7 @@ The button and `/office` open `office/open-<session>.html`, a launcher with no q
 | Linux | Terminal | `xdg-open <launcher>` | The same toast and `/office` link |
 | Linux | Desktop app | No `session.info`: tries `open`, then `xdg-open` | The toast. After a failure, the `[open file]` link appears in the band |
 
-The `[open file]` link is Markdown, because remote surfaces (the desktop app, vscode, mobile) draw a non-https Link as text but keep `file:` links in Markdown. It points to the launcher, not to `index.html?s=`: a shell association drops the query of a `file:` link. The desktop band shows the link only after an Office open has failed in this session, since the button opens the page. The terminal band never has it. Where nothing opens, open `office/open-<session>.html` by hand.
+The `[open file]` link is Markdown, because remote surfaces (the desktop app, vscode, mobile) draw a non-https Link as text but keep `file:` links in Markdown. It points to the launcher, not to `index.html?s=`: a shell association drops the query of a `file:` link. The desktop band shows the link only after an Office open has failed in this session, since the button opens the page. The terminal band never has it. Where nothing opens, open `~/.claude/specula/office/open-<session>.html` by hand.
 
 Not simulated in tests: a POSIX plugin root with the macOS and Linux openers (the harness root is a Windows path), and the vscode and mobile surfaces.
 

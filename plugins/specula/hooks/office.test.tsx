@@ -272,3 +272,25 @@ test('an empty thinking block, as the engine sends it, is still recorded as thin
   expect(office.lead.said).toBe(undefined)
   expect(types(office.lead.timeline)).toEqual(['thought'])
 })
+
+test('with a home, the office page and the session files go under ~/.claude/specula, not the plugin (REQ-25)', async ($, on) => {
+  const clock = mock.clock(on, { now: 1000 })
+  on('command.register', (_, e) => ({ value: { command: e.name } }))
+  on('session.start', (_, e) => ({ cwd: e.cwd }))
+  on('session.id', () => ({ value: 'h-1' }))
+  on('agent.list', () => ({ value: [] }))
+  on('ui.status', () => ({ value: undefined }))
+  on('env.get', (_, e) => ({ value: e.name === 'HOME' ? '/home/u/' : undefined }))
+  on('fs.read', (_, e) => ({ value: /[\\/]\.claude[\\/]specula[\\/]/.test(e.path) ? 'old page' : 'PAGE' }))
+  on('fs.exists', () => ({ value: true }))
+  const writes: { path: string; text: string }[] = []
+  on('fs.write', (_, e) => (writes.push({ path: e.path, text: String(e.text ?? '') }), { value: undefined }))
+
+  await $.session.start({ cwd: '/', surface: 'terminal', isInteractive: true })
+  await clock.advance(1000)
+  // The engine gives paths in the OS's own form, so the separators are matched either way.
+  const under = (name: string) => new RegExp(`[\\\\/]home[\\\\/]u[\\\\/]\\.claude[\\\\/]specula[\\\\/]office[\\\\/]${name}$`)
+  expect(writes.find(w => under('index\\.html').test(w.path))?.text).toBe('PAGE')
+  expect(writes.some(w => under('state-h-1\\.js').test(w.path))).toBe(true)
+  expect(writes.some(w => under('open-h-1\\.html').test(w.path))).toBe(true)
+})
