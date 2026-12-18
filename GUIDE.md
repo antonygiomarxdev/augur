@@ -25,20 +25,14 @@ The rules a session reads live in [`plugins/augur/RULES.md`](plugins/augur/RULES
 | Step | Who | Skill |
 | --- | --- | --- |
 | 1. Brief | Opus and the owner, until the owner approves | `augur:brief` |
-| 2. Work | One session drives pi, which writes the code with a cheap model | `augur:work` |
+| 2. Work | One session drives the project's writer, a headless coding CLI | `augur:work`, then `augur:writer-<name>` |
 | 3. Check | The session runs the brief's check and pastes its output | |
 | 4. Review | Scaled by risk | `augur:reviewer` |
 | 5. Learn | Reflect on the run, probe a rule change | `memoria:reflect`, `memoria:probe` |
 
 **Brief.** A brief is one page: the goal in one line, what must be true and for whom, the files, the check that proves it, what is out of scope, and the few decisions for the owner, each with a recommendation. Work that starts from a guess ends in rework. A one-line fix, a question or a one-file read needs no brief.
 
-**Work.** The session reads, plans, checks and commits. pi writes, with a cheap model, one round at a time:
-
-```
-pi -p --no-session --mode json --model opencode-go/deepseek-v4.1-flash "<prompt>"
-```
-
-pi keeps its factory configuration. A round with no output after 10 minutes is stuck: stop that one process by its PID and run it again. After 3 rounds that do not converge, the session writes the code itself or brings it to the owner.
+**Work.** The session reads, plans, checks and commits. The writer writes, one round at a time. The project picks the writer and the model in `.augur/config.json` (`"writer": "pi"` or `"opencode"`, or a project skill `writer-<name>`), and `.augur/writer.md` keeps what worked. Keep the writer close to its factory configuration, so it spends no context on extensions. A round with no output after 10 minutes is stuck: stop that one process by its PID and run it again. After 3 rounds that do not converge, the session writes the code itself or brings it to the owner.
 
 **Check and review.** The check is a command with a pass or fail result. Low risk (one module, covered by tests): the session's own rerun is the review. Shared code, security, data, a public interface or a migration: a fresh reviewer that did not write the code.
 
@@ -46,7 +40,7 @@ pi keeps its factory configuration. A round with no output after 10 minutes is s
 
 ## Merge setting
 
-Who merges a pull request is set per project in `.puppeteering/config.json`. The default is the owner. With `"merge": "auto"`, the session merges once the gates and the review pass. See [`plugins/augur/README.md`](plugins/augur/README.md#merge-setting) for the exact rules, what the merge gate blocks, and how to make GitHub itself hold the line.
+Who merges a pull request is set per project in `.augur/config.json` (the old `.puppeteering/config.json` is still read without it). The default is the owner. With `"merge": "auto"`, the session merges once the gates and the review pass. See [`plugins/augur/README.md`](plugins/augur/README.md#merge-setting) for the exact rules, what the merge gate blocks, and how to make GitHub itself hold the line.
 
 ## Which skill, which shape
 
@@ -70,7 +64,7 @@ Pick the skill by the step, and the shape by the work. This is this guide's own 
 
 | Question | Shape | Why |
 | --- | --- | --- |
-| Is it one piece of work? | **This session** drives pi | No context to hand over, nothing to merge back. The default. |
+| Is it one piece of work? | **This session** drives the writer | No context to hand over, nothing to merge back. The default. |
 | Does a step need a reader that has not seen the work (review, probe judge)? | **One subagent** | A fresh context is the point; it reports and ends. |
 | Is the answer spread over many files, and only the conclusion matters (a search, a map, a side question)? | **One subagent** | Its file dumps stay out of this session's context. |
 | Are there two or more pieces on disjoint files that do not wait on each other, each long enough that parallel saves real time? | **Parallel subagents** (`cohors:team`) | Each owns one piece end to end and reports. They do not talk to each other. |
@@ -145,7 +139,7 @@ Augur does not decide what to build. [Scriptorium](https://github.com/antonygiom
 
 ## Cost
 
-- pi with a cheap model writes the code, and its cost is `usage.cost.total` on the `message_end` events. Report it with the check's output.
+- The writer writes the code; its writer skill says where its cost is. Report it with the check's output.
 - Use Sonnet for any worker the session starts: the [costs page](https://code.claude.com/docs/en/costs) says "It balances capability and cost for coordination tasks." For simple subagent tasks it says to specify `model: haiku`. Opus stays with the owner on the brief.
 - Keep state in files and an issue tracker, and start a new session at a natural stop: `/clear` costs nothing. A session's context outweighs its duplicates.
 - Wait on several CI runs with one watcher, not one each.

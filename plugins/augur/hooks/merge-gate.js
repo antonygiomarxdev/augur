@@ -1,18 +1,23 @@
 #!/usr/bin/env node
-// puppet-teams: PreToolUse hook (REQ-18, docs/merge/specs/SPEC-01-1-merge-gate-hook.md).
+// augur: PreToolUse hook (REQ-18, docs/merge/specs/SPEC-01-1-merge-gate-hook.md).
 // Under the project's merge setting "owner" (the default), the calls that merge are denied: the owner merges.
 // Under "auto" they are allowed. Every other call, and input it cannot parse, is allowed.
 const fs = require('fs');
 const path = require('path');
 
-const REASON = "This project's merge setting is owner (.puppeteering/config.json): the owner merges. "
+const REASON = "This project's merge setting is owner (.augur/config.json): the owner merges. "
   + 'Give the owner the review and a merge recommendation (Merge: recommend or Merge: do not merge), and wait. '
   + 'This hook reads words, not shell: if the command only mentions push and main, or gh and merge (a commit message, a note), rewrite it without them.';
 
-// 'auto' only when .puppeteering/config.json says so; anything else, a missing or unreadable file included, is 'owner'.
+// 'auto' only when .augur/config.json says so, or when it is missing and the old .puppeteering/config.json says so;
+// anything else, a missing or unreadable file included, is 'owner'.
 function mergeSetting(root) {
+  const dir = String(root || '.');
+  const current = path.join(dir, '.augur', 'config.json');
+  const legacy = path.join(dir, '.puppeteering', 'config.json');
   try {
-    const cfg = JSON.parse(fs.readFileSync(path.join(String(root || '.'), '.puppeteering', 'config.json'), 'utf8').replace(/^\uFEFF/, ''));
+    const file = fs.existsSync(current) ? current : legacy;
+    const cfg = JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, ''));
     return cfg && cfg.merge === 'auto' ? 'auto' : 'owner';
   } catch (e) {
     return 'owner';

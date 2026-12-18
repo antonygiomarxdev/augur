@@ -23,6 +23,14 @@ function project(config) {
   }
   return root;
 }
+// A project folder with config written as dir/config.json (for example '.augur').
+function projectIn(dir, config) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'pt-merge-'));
+  made.push(root);
+  fs.mkdirSync(path.join(root, dir), { recursive: true });
+  fs.writeFileSync(path.join(root, dir, 'config.json'), config);
+  return root;
+}
 const bash = (command, cwd) => ({ tool_name: 'Bash', tool_input: { command }, cwd });
 const tool = (name, cwd) => ({ tool_name: name, tool_input: {}, cwd });
 function run(input) {
@@ -69,6 +77,21 @@ test('covers: merge/REQ-18/MG-1 mergeSetting gives owner for "merge": "owner"', 
 });
 
 test('covers: merge/REQ-18/MG-1 mergeSetting gives auto only for "merge": "auto"', () => {
+  assert.strictEqual(gate().mergeSetting(project('{"merge": "auto"}')), 'auto');
+});
+
+test('covers: merge/REQ-18/MG-1 mergeSetting reads .augur/config.json: "merge": "auto" gives auto', () => {
+  assert.strictEqual(gate().mergeSetting(projectIn('.augur', '{"merge": "auto"}')), 'auto');
+});
+
+test('covers: merge/REQ-18/MG-1 mergeSetting ignores .puppeteering auto when .augur/config.json says owner', () => {
+  const root = project('{"merge": "auto"}');
+  fs.mkdirSync(path.join(root, '.augur'));
+  fs.writeFileSync(path.join(root, '.augur', 'config.json'), '{"merge": "owner"}');
+  assert.strictEqual(gate().mergeSetting(root), 'owner');
+});
+
+test('covers: merge/REQ-18/MG-1 mergeSetting reads .puppeteering/config.json auto when .augur/config.json is absent', () => {
   assert.strictEqual(gate().mergeSetting(project('{"merge": "auto"}')), 'auto');
 });
 

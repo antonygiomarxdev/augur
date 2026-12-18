@@ -26,14 +26,14 @@ Augur is a set of Claude Code plugins. One session does the work by default. A c
 
 ```mermaid
 flowchart LR
-  B["1. Brief: Opus and the owner"] --> W["2. Work: one session drives pi"]
+  B["1. Brief: Opus and the owner"] --> W["2. Work: one session drives a writer"]
   W --> C["3. Check: run it, paste the output"]
   C --> R["4. Review: scaled by risk"]
   R --> L["5. Learn: reflect and probe"]
 ```
 
 1. **Brief.** Opus refines the brief with you until you approve it: the goal, what must be true, the files, the check, what is out of scope.
-2. **Work.** One session drives pi, which writes the code with a cheap model. The session reads, plans, checks and commits.
+2. **Work.** One session drives a cheap writer, a headless coding CLI the project chose (pi, opencode or your own), which writes the code. The session reads, plans, checks and commits.
 3. **Check.** The session runs the brief's check and pastes its output. A report is a claim until a command proves it.
 4. **Review.** Scaled by risk. Low risk: the session reruns the check. Shared code, security, data or a public interface: a fresh reviewer that did not write the code.
 5. **Learn.** A run that showed a rule wrong leaves at most one lesson. A rule changes only after a blind probe.
@@ -46,7 +46,7 @@ Teams are opt-in. Take the first row that fits:
 
 | If | Use |
 | --- | --- |
-| It is one piece of work | This session, driving pi |
+| It is one piece of work | This session, driving the writer |
 | A step needs a reader who has not seen the work, such as a review | One subagent |
 | The answer is spread over many files and only the conclusion matters | One subagent |
 | Two or more independent, long pieces on disjoint files | Parallel subagents, with `cohors:team` |
@@ -67,7 +67,7 @@ The way of working behind them is in [`GUIDE.md`](GUIDE.md) and [`LESSONS.md`](L
 
 ## Quick start
 
-You need Claude Code, git, and pi on your `PATH`. In Claude Code, send one prompt each:
+You need Claude Code, git, and one headless coding CLI on your `PATH` as the writer, such as [pi](https://github.com/earendil-works/pi) or [opencode](https://opencode.ai). Without one, the session writes the code itself. In Claude Code, send one prompt each:
 
 ```
 /plugin marketplace add antonygiomarxdev/augur
@@ -84,7 +84,7 @@ To take a local clone, pass its folder instead: `/plugin marketplace add <path t
 
 Run `/reload-plugins` after an install. Then describe a piece of work in a session. Augur asks for the brief first.
 
-**Merging.** By default you merge. To let the session merge once the gates and the review pass, put `{ "merge": "auto" }` in `.puppeteering/config.json` in your project. See [`plugins/augur/README.md`](plugins/augur/README.md#merge-setting).
+**Merging.** By default you merge. To let the session merge once the gates and the review pass, put `{ "merge": "auto" }` in `.augur/config.json` in your project. The same file names your writer and model. See [`plugins/augur/README.md`](plugins/augur/README.md#the-writer-is-yours).
 
 ## The specula office
 
