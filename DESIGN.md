@@ -4,8 +4,6 @@ How anything Augur shows looks: pages, READMEs, diagrams, illustrations. The sty
 
 Apply it with the project skill `augur-design` ([`.claude/skills/augur-design/SKILL.md`](.claude/skills/augur-design/SKILL.md)).
 
-Out of scope: the office in `office-app/`, which keeps its own pixel-art look.
-
 ## Principles
 
 1. **Paper, not screen.** A warm cream background, ink-coloured text, no pure white or pure black.

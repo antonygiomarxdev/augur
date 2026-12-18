@@ -41,4 +41,4 @@ By taking part, you agree to the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## Versions
 
-Each plugin keeps its version in `.claude-plugin/plugin.json` and its changes in `CHANGELOG.md` next to it, with SemVer. specula's `office-app/package.json` mirrors its plugin version, and a test fails if they differ. Add each change under `## Unreleased` in the same commit. To release, rename that section to the new version, bump both files, merge to main, and tag `<plugin>@<version>`, for example `specula@0.2.0`.
+Each plugin keeps its version in `.claude-plugin/plugin.json` and its changes in `CHANGELOG.md` next to it, with SemVer. Add each change under `## Unreleased` in the same commit. To release, rename that section to the new version, bump the version, merge to main, and tag `<plugin>@<version>`, for example `augur@2.0.0`.

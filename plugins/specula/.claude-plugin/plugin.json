@@ -1,6 +1,0 @@
-{
-  "name": "specula",
-  "version": "0.2.0",
-  "description": "Specula, the lookout: see what each agent is doing, in an office in the browser and a band above the prompt.",
-  "types": "./types/index.d.ts"
-}

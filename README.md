@@ -7,11 +7,6 @@
 Augur is a set of Claude Code plugins. The lead delegates each piece to a Sonnet subagent. A cheap model writes the code. Agent teams only when milites must talk. Every claim carries a check.
 
 <p align="center">
-  <img src="assets/office.gif" alt="The specula office in the browser: pixel-art critters at their desks. The coordinator wears a crown; builders, a reviewer, a researcher and a designer type at their desks, walk over to report, and one builder turns red as stuck when the same test fails four times. The Team panel on the right lists each agent's task, what it is doing now and its last message." width="100%">
-</p>
-<p align="center"><sub>What the <code>specula</code> plugin shows: every agent, its task, what it is running right now, and who is stuck.</sub></p>
-
-<p align="center">
   <a href="#quick-start">Quick start</a> ·
   <a href="ONBOARDING.md">Onboarding</a> ·
   <a href="GUIDE.md">Guide</a> ·
@@ -61,7 +56,6 @@ Milites are generic: no fixed roles. Which skill to take at each step is in [the
 | **augur** | The core. Injects the rules at session start, reminds the flow on each work prompt, blocks merging unless you allow it. Skills `brief` and `work`, agent `censor` | [`plugins/augur/`](plugins/augur) |
 | **cohors** | Optional. The skill `team`: generic milites, only when a team pays | [`plugins/cohors/`](plugins/cohors) |
 | **memoria** | Optional. Lessons from each run and blind probes of rule changes | [`plugins/memoria/`](plugins/memoria) |
-| **specula** | Optional. A band above the prompt and an office in the browser that show what every agent is doing, and what is stuck | [`plugins/specula/`](plugins/specula) |
 
 The way of working behind them is in [`GUIDE.md`](GUIDE.md) and [`LESSONS.md`](LESSONS.md).
 
@@ -79,26 +73,11 @@ To take a local clone, pass its folder instead: `/plugin marketplace add <path t
 ```
 /plugin install cohors@augur
 /plugin install memoria@augur
-/plugin install specula@augur
 ```
 
 Run `/reload-plugins` after an install. Then describe a piece of work in a session. Augur asks for the brief first.
 
 **Merging.** By default you merge. To let the session merge once the gates and the review pass, put `{ "merge": "auto" }` in `.augur/config.json` in your project. The same file names your scriba and model. See [`plugins/augur/README.md`](plugins/augur/README.md#the-scriba-is-yours).
-
-## The specula office
-
-specula watches all of this from outside the session's conversation, so you never have to ask what everyone is doing:
-
-<p align="center">
-  <img src="assets/office-stuck.png" alt="The office mid-run: builder-2 has a red label, and its card at the top of the Team panel says it is stuck because the same test failed 4 times in a row." width="100%">
-</p>
-
-| Alert | Means |
-| --- | --- |
-| `LOOPING` | The same call, with the same arguments, 3 times or more in a row |
-| `STUCK` | One call has run for 5 minutes |
-| `QUIET` | Working, with no activity for 2 minutes |
 
 ## The idea in five rules
 
@@ -116,12 +95,11 @@ Augur does not decide what to build. [Scriptorium](https://github.com/antonygiom
 
 | Path | What it is |
 | --- | --- |
-| [`ONBOARDING.md`](ONBOARDING.md) | Start here: setup, the flow, reading the office, working on this repo |
+| [`ONBOARDING.md`](ONBOARDING.md) | Start here: setup, the flow, working on this repo |
 | [`GUIDE.md`](GUIDE.md) | The way of working: the flow, merging, verification, review, cost and limits |
 | [`LESSONS.md`](LESSONS.md) | What failed in real runs, and what changed because of it |
 | [`REFERENCES.md`](REFERENCES.md) | The official Claude Code docs for each topic, and further reading |
-| [`plugins/`](plugins) | The plugins: augur, cohors, memoria, specula |
-| [`office-app/`](office-app) | The source of the specula office page |
+| [`plugins/`](plugins) | The plugins: augur, cohors, memoria |
 | [`docs/`](docs) | This repo's own product documents, in the Scriptorium chain |
 
 ## Contributing
@@ -131,8 +109,6 @@ Run it on your own project and tell us what happened: that is the most useful th
 ## About the name
 
 In Rome, an augur read signs before a decision. This project is an unofficial, independent project. It is not affiliated with Anthropic.
-
-The idea of animating agents at work came from [a post by @hayatomaruu](https://x.com/hayatomaruu/status/2117739581625802835).
 
 ## License
 
