@@ -34,7 +34,7 @@ Augur does not pick the scriba or the model. Each project keeps its choice in `.
 
 - `scriba` names a scriba skill without its `scriba-` prefix. Augur ships `pi` and `opencode`. For another CLI, add a project skill `.claude/skills/scriba-<name>/SKILL.md` that says how to run one round and read its cost; a project skill wins over Augur's of the same name.
 - `model` is optional; without it the scriba uses its own default.
-- Before 1.1 the key was `writer` and the log `.augur/writer.md`; both are still read when the new ones are missing.
+- Before 1.1 the key was `writer` and the log `.augur/writer.md`; both are still read when the new ones are missing. A project skill folder `.claude/skills/writer-<name>/` must be renamed to `scriba-<name>/`.
 - `.augur/scriba.md` is the run log: one line per scriba run, with the spec, the scriba and model, rounds, cost, time, review rounds, whether the scriba asked instead of finishing, and the result. The session reads it before it picks; with Scriptorium the spec id joins it to `docs/metrics/rework.md`.
 
 With no scriba set, the session sees which scribae are installed, proposes one, and saves it after you say yes. With none working, it writes the code itself and says so.

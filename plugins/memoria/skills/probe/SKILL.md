@@ -5,7 +5,7 @@ description: Probe a change to a rule before it is adopted - the same task run w
 
 # Probe a rule change (REQ-17)
 
-A rule change is adopted on evidence, not on a hunch: one run decides nothing, and a iudex who knows which version is new sees what they expect.
+A rule change is adopted on evidence, not on a hunch: one run decides nothing, and an iudex who knows which version is new sees what they expect.
 
 ## Steps
 
