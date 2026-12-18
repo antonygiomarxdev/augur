@@ -27,6 +27,6 @@ Workers are generic: each owns one piece end to end. No fixed roles (no builder,
 - Bring the owner only the decisions that matter, each with a recommendation. Default the rest and say so.
 - Merge a pull request only when `.augur/config.json` (or, without it, the old `.puppeteering/config.json`) says `"merge": "auto"`. Otherwise the owner merges: give the review and its merge recommendation, and wait.
 - Never kill a process by name.
-- **When something fails or does not fit, report it.** A step that fails, a skill that does not match the task, a rule that contradicts another, or a hook that pushes the wrong way: tell the owner in one line that starts with `Augur:`, and keep going on the safe path.
+- **When something fails or does not fit, report it.** A step that fails, a skill that does not match the task, a rule that contradicts another, or a hook that pushes the wrong way: tell the owner in one line that starts with `Augur:`, and keep going on the safe path. When the cause is Augur itself (a hook, a skill, a rule), also draft a field report for the Augur repo (`antonygiomarxdev/augur`, template `field-report`), with no project or product names: the repo is public. Search its open `field-report` issues first and add to a match. Show the owner the draft; publish it only after the owner says yes. Augur feedback goes as issues, never as a message to another session.
 
 Docs: {DOCS}/GUIDE.md, {DOCS}/LESSONS.md.
