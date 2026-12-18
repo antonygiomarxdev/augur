@@ -18,7 +18,7 @@ The brief is the page the work runs from. Opus writes it with the owner; nobody 
    - **Out of scope:** what this work does not do.
    - **Decisions for the owner:** only the few that matter, each with your recommendation. Default the rest and say so.
 3. **Refine with the owner.** Show the brief, take the corrections, show it again. The owner approves it in their own words; you never mark it approved yourself.
-4. **Save it** where the project keeps such pages: a Scriptorium request or spec when the project uses Scriptorium, otherwise the plan in the conversation is enough.
+4. **Save it** where the project keeps such pages. With Scriptorium, as a request (REQ): the goal in its Summary, each file as a `Short path:` line, and `## Must be true`, `## Check` and `## Out of scope` sections; the small specs come after, through the fix or spec chain. Without Scriptorium, the plan in the conversation is enough.
 
 Then go to `augur:work`.
 
