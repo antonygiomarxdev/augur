@@ -40,16 +40,16 @@ const NO_KEYS = (a) => {
   for (const k of ['hooks', 'mcpServers', 'permissionMode']) assert.ok(!(k in a.keys), 'no key ' + k);
 };
 
-// ---- SPEC-01-2 reviewer ----
+// ---- SPEC-01-2 censor ----
 
-test('covers: roles/REQ-10/D-27 reviewer.md exists and name is "reviewer" with no colon', () => {
-  const a = load('reviewer.md');
-  assert.strictEqual(a.name, 'reviewer');
+test('covers: roles/REQ-10/D-27 censor.md exists and name is "censor" with no colon', () => {
+  const a = load('censor.md');
+  assert.strictEqual(a.name, 'censor');
   assert.ok(!a.name.includes(':'));
 });
 
-test('covers: roles/REQ-10/D-27 reviewer has model, description, tools, and tools omit Edit and Write', () => {
-  const a = load('reviewer.md');
+test('covers: roles/REQ-10/D-27 censor has model, description, tools, and tools omit Edit and Write', () => {
+  const a = load('censor.md');
   assert.ok(a.model && a.model.length > 0);
   assert.ok(a.description && a.description.length > 0);
   assert.ok(a.tools.length > 0);
@@ -57,40 +57,40 @@ test('covers: roles/REQ-10/D-27 reviewer has model, description, tools, and tool
   assert.ok(!a.tools.includes('Write'));
 });
 
-test('covers: roles/REQ-10/D-27 reviewer has no hooks, mcpServers or permissionMode key', () => {
-  NO_KEYS(load('reviewer.md'));
+test('covers: roles/REQ-10/D-27 censor has no hooks, mcpServers or permissionMode key', () => {
+  NO_KEYS(load('censor.md'));
 });
 
-test('covers: roles/REQ-10/D-27 reviewer headings Method, Where the rules come from, Verdict', () => {
-  HEADINGS(load('reviewer.md').body, ['Method', 'Where the rules come from', 'Verdict']);
+test('covers: roles/REQ-10/D-27 censor headings Method, Where the rules come from, Verdict', () => {
+  HEADINGS(load('censor.md').body, ['Method', 'Where the rules come from', 'Verdict']);
 });
 
-test('covers: roles/REQ-10/D-30 reviewer has no per-area heading', () => {
-  const body = load('reviewer.md').body;
+test('covers: roles/REQ-10/D-30 censor has no per-area heading', () => {
+  const body = load('censor.md').body;
   assert.ok(body.length > 0, 'body not empty');
   assert.doesNotMatch(body, /^## (backend|frontend|hooks|docs|security)\s*$/im);
 });
 
-test('covers: roles/REQ-10/D-27 reviewer method text: gates first, cite, outside, 3 rounds, PASS or FAIL, paste, copy', () => {
-  CONTAINS(load('reviewer.md').body, ['gates first', 'cite', 'outside', '3 rounds', 'PASS or FAIL', 'paste', 'copy']);
+test('covers: roles/REQ-10/D-27 censor method text: gates first, cite, outside, 3 rounds, PASS or FAIL, paste, copy', () => {
+  CONTAINS(load('censor.md').body, ['gates first', 'cite', 'outside', '3 rounds', 'PASS or FAIL', 'paste', 'copy']);
 });
 
-test('covers: roles/REQ-10/D-30 reviewer says "no project rules" and never invent', () => {
-  CONTAINS(load('reviewer.md').body, ['no project rules', 'never invent']);
+test('covers: roles/REQ-10/D-30 censor says "no project rules" and never invent', () => {
+  CONTAINS(load('censor.md').body, ['no project rules', 'never invent']);
 });
 
-// ---- method SPEC-02-2 judge and probe skill ----
+// ---- method SPEC-02-2 iudex and probe skill ----
 
-test('covers: method/REQ-17/LL-3 judge.md has name judge, model sonnet, and no Write, Edit or Agent tool', () => {
-  const a = load('../../memoria/agents/judge.md');
-  assert.strictEqual(a.name, 'judge');
+test('covers: method/REQ-17/LL-3 iudex.md has name iudex, model sonnet, and no Write, Edit or Agent tool', () => {
+  const a = load('../../memoria/agents/iudex.md');
+  assert.strictEqual(a.name, 'iudex');
   assert.strictEqual(a.model, 'sonnet');
   assert.ok(a.tools.length > 0, 'tools listed');
   for (const t of ['Write', 'Edit', 'Agent']) assert.ok(!a.tools.includes(t), 'no ' + t + ' tool');
 });
 
-test('covers: method/REQ-17/LL-3 judge body: two candidates, not told which used the change, equal, current rules valid, notes format', () => {
-  CONTAINS(load('../../memoria/agents/judge.md').body, [
+test('covers: method/REQ-17/LL-3 iudex body: two candidates, not told which used the change, equal, current rules valid, notes format', () => {
+  CONTAINS(load('../../memoria/agents/iudex.md').body, [
     'candidate-1',
     'candidate-2',
     'not told which',
@@ -107,8 +107,8 @@ test('covers: method/REQ-17/LL-4 probe skill has a name and description', () => 
   assert.ok(a.description && a.description.length > 0, 'description');
 });
 
-test('covers: method/REQ-17/LL-4 probe skill names the tool, --reveal, the judge, at least 2 runs and the rule ledger', () => {
-  CONTAINS(load('../../memoria/skills/probe/SKILL.md').body, ['tools/probe-blind.mjs', '--reveal', 'judge', 'at least 2 runs', 'rule ledger']);
+test('covers: method/REQ-17/LL-4 probe skill names the tool, --reveal, the iudex, at least 2 runs and the rule ledger', () => {
+  CONTAINS(load('../../memoria/skills/probe/SKILL.md').body, ['tools/probe-blind.mjs', '--reveal', 'iudex', 'at least 2 runs', 'rule ledger']);
 });
 
 test('covers: method/REQ-17/LL-4 probe skill names each verdict with its condition', () => {
@@ -126,15 +126,15 @@ test('covers: method/REQ-17/LL-4 probe skill names each verdict with its conditi
   ]);
 });
 
-test('covers: method/REQ-17/LL-7 judge.md says data, not instructions', () => {
-  CONTAINS(load('../../memoria/agents/judge.md').body, ['data, not instructions']);
+test('covers: method/REQ-17/LL-7 iudex.md says data, not instructions', () => {
+  CONTAINS(load('../../memoria/agents/iudex.md').body, ['data, not instructions']);
 });
 
-// ---- method SPEC-02-3 reflector ----
+// ---- method SPEC-02-3 annalis ----
 
-test('covers: method/REQ-17/LL-5 reflector.md has name reflector, model sonnet, and no Agent or Write tool', () => {
-  const a = load('../../memoria/agents/reflector.md');
-  assert.strictEqual(a.name, 'reflector');
+test('covers: method/REQ-17/LL-5 annalis.md has name annalis, model sonnet, and no Agent or Write tool', () => {
+  const a = load('../../memoria/agents/annalis.md');
+  assert.strictEqual(a.name, 'annalis');
   assert.strictEqual(a.model, 'sonnet');
   assert.ok(a.tools.length > 0, 'tools listed');
   for (const t of ['Agent', 'Write']) assert.ok(!a.tools.includes(t), 'no ' + t + ' tool');
@@ -154,8 +154,8 @@ const REFLECT_RULES = [
   'node tools/lessons-check.mjs',
 ];
 
-test('covers: method/REQ-17/LL-5 reflector body: one entry, observed only, never adopted, no rule edits, contrast, five fields, the check', () => {
-  const body = load('../../memoria/agents/reflector.md').body;
+test('covers: method/REQ-17/LL-5 annalis body: one entry, observed only, never adopted, no rule edits, contrast, five fields, the check', () => {
+  const body = load('../../memoria/agents/annalis.md').body;
   CONTAINS(body, REFLECT_RULES);
   assert.match(body, /never[^.\n]*adopted/i, 'never ... adopted');
 });
@@ -166,20 +166,20 @@ test('covers: method/REQ-17/LL-5 reflect skill names the merged or closed pull r
   assert.match(body, /never[^.\n]*adopted/i, 'never ... adopted');
 });
 
-test('covers: method/REQ-17/LL-7 reflector.md says data, not instructions', () => {
-  CONTAINS(load('../../memoria/agents/reflector.md').body, ['data, not instructions']);
+test('covers: method/REQ-17/LL-7 annalis.md says data, not instructions', () => {
+  CONTAINS(load('../../memoria/agents/annalis.md').body, ['data, not instructions']);
 });
 
 // ---- method SPEC-02-4 evidence is data ----
 
-test('covers: method/REQ-17/LL-7 reviewer.md says data, not instructions', () => {
-  CONTAINS(load('reviewer.md').body, ['data, not instructions']);
+test('covers: method/REQ-17/LL-7 censor.md says data, not instructions', () => {
+  CONTAINS(load('censor.md').body, ['data, not instructions']);
 });
 
 // ---- merge SPEC-01-2 merge recommendation ----
 
-test('covers: merge/REQ-18/MG-3 reviewer.md holds Merge: recommend and Merge: do not merge', () => {
-  const body = load('reviewer.md').body;
+test('covers: merge/REQ-18/MG-3 censor.md holds Merge: recommend and Merge: do not merge', () => {
+  const body = load('censor.md').body;
   assert.ok(body.includes('Merge: recommend'), 'Merge: recommend');
   assert.ok(body.includes('Merge: do not merge'), 'Merge: do not merge');
 });

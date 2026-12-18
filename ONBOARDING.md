@@ -6,7 +6,7 @@ Augur ships four plugins:
 
 | Plugin | What it is | Where |
 | --- | --- | --- |
-| augur | The core: the rules, the reminder hook, the merge gate, the skills `brief` and `work`, the agent `reviewer` | [`plugins/augur/`](plugins/augur) |
+| augur | The core: the rules, the reminder hook, the merge gate, the skills `brief` and `work`, the agent `censor` | [`plugins/augur/`](plugins/augur) |
 | cohors | Optional: the skill `team`, for the rare work that needs a team | [`plugins/cohors/`](plugins/cohors) |
 | memoria | Optional: lessons and blind probes of rule changes | [`plugins/memoria/`](plugins/memoria) |
 | specula | Optional: shows what every agent is doing, with an office in the browser and a band above the prompt | [`plugins/specula/`](plugins/specula) |
@@ -43,14 +43,14 @@ The rules are short. A session follows them in this order:
 1. **Brief.** Skill `augur:brief`. Opus and you refine one page: the goal, what must be true, the files, the check, what is out of scope. You approve it; the session never approves it itself. A one-line fix or a question needs no brief.
 2. **Work.** Skill `augur:work`. The lead delegates each piece to an `augur:auriga` subagent, which drives pi; pi writes the code with a cheap model. The lead reads the diff, reruns the check and commits.
 3. **Check.** The session pastes the check's output. A report is a claim until a command proves it.
-4. **Review.** Low risk: the session reruns the check. Shared code, security, data or a public interface: `augur:reviewer`, a fresh session that did not write the code.
+4. **Review.** Low risk: the session reruns the check. Shared code, security, data or a public interface: `augur:censor`, a fresh session that did not write the code.
 5. **Learn.** `memoria:reflect` records at most one lesson. A rule changes only after `memoria:probe`.
 
 When a step fails or something does not fit, the session reports a line that starts with `Augur:`. Read those lines: they are how the rules improve.
 
 **Merging.** You merge, unless `.puppeteering/config.json` in your project says `{ "merge": "auto" }`. See [Merge setting](GUIDE.md#merge-setting).
 
-**Subagents by default, a team only when needed.** The lead delegates each piece to an `augur:auriga` subagent and stays free. `cohors:team` is for workers that must talk while they work. See [`GUIDE.md`](GUIDE.md#when-a-team-pays).
+**Subagents by default, a team only when needed.** The lead delegates each piece to an `augur:auriga` subagent and stays free. `cohors:team` is for milites that must talk while they work. See [`GUIDE.md`](GUIDE.md#when-a-team-pays).
 
 Rules a new session breaks most often:
 
@@ -59,7 +59,7 @@ Rules a new session breaks most often:
 | Report command output, not "it works" | A report is a claim: [Verify, do not relay](GUIDE.md#verify-do-not-relay) |
 | Never kill a process by name (`taskkill /IM`, `pkill`); kill only the PIDs you started | It closed the owner's browser once |
 | One commit per verified piece, in English, with no attribution lines (no `Co-Authored-By`, no session link) | This repo's rule |
-| A mutant runs on a copy of the code, never the live file | A mutant is a write; it clobbered a worker once |
+| A mutant runs on a copy of the code, never the live file | A mutant is a write; it clobbered a miles once |
 | `npm run build` rewrites the generated `plugins/specula/office/index.html`. Never edit that file; rebuild it from all sources before committing | Two UI changes would otherwise collide on it |
 
 ## 3. Read the office

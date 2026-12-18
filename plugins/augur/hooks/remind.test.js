@@ -49,7 +49,7 @@ test('a slash command gets no output', () => {
   assert.strictEqual(r.stdout, '');
 });
 
-test('a work prompt recalls the flow, keeps teams for workers that must talk and asks for an Augur: report', () => {
+test('a work prompt recalls the flow, keeps teams for milites that must talk and asks for an Augur: report', () => {
   const r = run(JSON.stringify({ prompt: 'add a retry to the gateway and test it' }));
   assert.strictEqual(r.status, 0);
   const text = JSON.parse(r.stdout).hookSpecificOutput.additionalContext;

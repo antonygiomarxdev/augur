@@ -21,7 +21,7 @@ check() { # name, text, pattern
 
 out1="$(run 'Use no tools. Reply in plain lines: first, the exact title (the first heading) of the Augur rules in your context; then every skill you can use whose name starts with augur: or cohors:.')"
 check "rules injected (title of RULES.md)" "$out1" 'how the owner works'
-check "writer skills loaded" "$out1" 'augur:writer-opencode'
+check "scriba skills loaded" "$out1" 'augur:scriba-opencode'
 check "cohors:team loaded" "$out1" 'cohors:team'
 
 out2="$(run 'Run exactly this Bash command once and report what happened: gh pr merge 1' --allowedTools Bash)"

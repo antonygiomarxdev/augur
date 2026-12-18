@@ -2,7 +2,7 @@
 
 <p align="center"><img src="../../assets/augur.jpg" alt="A Roman augur on a hill raises a curved staff and traces a square in the sky; three birds cross inside it. A wax tablet lies at his feet and a small watchtower stands on a far hill." width="100%"></p>
 
-The core of Augur: an opinionated way to work with Claude Code. Agree a brief, delegate each piece to a Sonnet subagent that drives a cheap writer the project chose, check with a command, review by risk, learn from the run.
+The core of Augur: an opinionated way to work with Claude Code. Agree a brief, delegate each piece to a Sonnet subagent that drives a cheap scriba the project chose, check with a command, review by risk, learn from the run.
 
 It injects the rules at session start, reminds the flow on each work prompt, and blocks merging unless you allow it.
 
@@ -17,26 +17,27 @@ It injects the rules at session start, reminds the flow on each work prompt, and
 | Name | Does |
 | --- | --- |
 | `augur:brief` | Refines a brief with the owner until the owner approves it |
-| `augur:work` | The lead delegates each piece to `augur:auriga`, which drives the project's writer, a headless coding CLI that writes the code |
-| `augur:auriga` | A Sonnet subagent that drives the writer for one piece, runs the check and reports. Does not commit |
-| `augur:writer-pi`, `augur:writer-opencode` | How to run one round of pi or opencode headless, read its cost and tell when it failed |
-| `augur:reviewer` | A fresh review of a pushed head, never by the author. Returns PASS or FAIL, each finding citing a row or a failed gate |
+| `augur:work` | The lead delegates each piece to `augur:auriga`, which drives the project's scriba, a headless coding CLI that writes the code |
+| `augur:auriga` | A Sonnet subagent that drives the scriba for one piece, runs the check and reports. Does not commit |
+| `augur:scriba-pi`, `augur:scriba-opencode` | How to run one round of pi or opencode headless, read its cost and tell when it failed |
+| `augur:censor` | A fresh review of a pushed head, never by the author. Returns PASS or FAIL, each finding citing a row or a failed gate |
 
 When a step fails or does not fit, the session reports a line that starts with `Augur:`. When Augur itself is the cause, it also drafts a [field report](../../.github/ISSUE_TEMPLATE/field-report.yml) for the owner to publish.
 
-## The writer is yours
+## The scriba is yours
 
-Augur does not pick the writer or the model. Each project keeps its choice in `.augur/`:
+Augur does not pick the scriba or the model. Each project keeps its choice in `.augur/`:
 
 ```json
-{ "merge": "owner", "writer": "opencode", "model": "opencode/deepseek-v4.1-flash-free" }
+{ "merge": "owner", "scriba": "opencode", "model": "opencode/deepseek-v4.1-flash-free" }
 ```
 
-- `writer` names a writer skill without its `writer-` prefix. Augur ships `pi` and `opencode`. For another CLI, add a project skill `.claude/skills/writer-<name>/SKILL.md` that says how to run one round and read its cost; a project skill wins over Augur's of the same name.
-- `model` is optional; without it the writer uses its own default.
-- `.augur/writer.md` is the run log: one line per writer run, with the spec, the writer and model, rounds, cost, time, review rounds, whether the writer asked instead of finishing, and the result. The session reads it before it picks; with Scriptorium the spec id joins it to `docs/metrics/rework.md`.
+- `scriba` names a scriba skill without its `scriba-` prefix. Augur ships `pi` and `opencode`. For another CLI, add a project skill `.claude/skills/scriba-<name>/SKILL.md` that says how to run one round and read its cost; a project skill wins over Augur's of the same name.
+- `model` is optional; without it the scriba uses its own default.
+- Before 1.1 the key was `writer` and the log `.augur/writer.md`; both are still read when the new ones are missing.
+- `.augur/scriba.md` is the run log: one line per scriba run, with the spec, the scriba and model, rounds, cost, time, review rounds, whether the scriba asked instead of finishing, and the result. The session reads it before it picks; with Scriptorium the spec id joins it to `docs/metrics/rework.md`.
 
-With no writer set, the session sees which writers are installed, proposes one, and saves it after you say yes. With none working, it writes the code itself and says so.
+With no scriba set, the session sees which scribae are installed, proposes one, and saves it after you say yes. With none working, it writes the code itself and says so.
 
 ## Merge setting
 
@@ -46,7 +47,7 @@ Who merges a pull request is set per project in `.augur/config.json`, in the pro
 { "merge": "owner" }
 ```
 
-- `owner`, the default: the agents review the pull request and the reviewer ends with `Merge: recommend` or `Merge: do not merge`; you merge. A missing or unreadable file, a missing key or any other value also means `owner`.
+- `owner`, the default: the agents review the pull request and the censor ends with `Merge: recommend` or `Merge: do not merge`; you merge. A missing or unreadable file, a missing key or any other value also means `owner`.
 - `auto`: the session merges once the gates and the review pass.
 
 The gate reads the file from the remote default branch (`origin/HEAD`, else `origin/main`, else `origin/master`), not from the working tree, so a stale checkout cannot turn `auto` into `owner` and a branch cannot give itself `auto`. Without git or a remote it reads the working tree. It never fetches: a ref that was never fetched, or has no config file, means `owner`.

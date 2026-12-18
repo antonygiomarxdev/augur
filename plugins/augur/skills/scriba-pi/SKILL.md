@@ -1,9 +1,9 @@
 ---
-name: writer-pi
-description: Use from augur:work when the project's writer is pi (.augur/config.json "writer": "pi") - how to run one headless pi round, read its cost and tell when it failed.
+name: scriba-pi
+description: Use from augur:work when the project's scriba is pi (.augur/config.json "scriba": "pi") - how to run one headless pi round, read its cost and tell when it failed.
 ---
 
-# Writer: pi
+# Scriba: pi
 
 pi is a minimal coding CLI: a short system prompt and few tools, so little context is spent on anything but the task. Run it bare: no extensions, packages, skills, MCP servers, prompt templates or themes.
 
@@ -32,9 +32,9 @@ One file per prompt: the round stays short and its diff easy to read. Several on
 ## Read the result
 
 - Judge by the file, not the exit code: pi often writes the file even when the process does not exit. Read the diff before you call a round failed.
-- Cost: sum `usage.cost.total` on the `message_end` events, for the run log line in `.augur/writer.md`.
+- Cost: sum `usage.cost.total` on the `message_end` events, for the run log line in `.augur/scriba.md`.
 - Failed before writing: `<round>.jsonl` holds only the `session` line, and `<round>.err` says why. `No API key found` or `No models available` means the key did not reach pi: check that `opencode-console token` prints a token (without printing it) and that the XDG variables are unset; if the token is empty, tell the owner to run `opencode-console login`. It is not a code failure.
 
 ## Not installed
 
-`pi --version` fails: the project picks another writer, or the session writes.
+`pi --version` fails: the project picks another scriba, or the session writes.

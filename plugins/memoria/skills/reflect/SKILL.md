@@ -5,7 +5,7 @@ description: Turn a finished run into at most one observed lesson. Use when a go
 
 # Reflect on a run (REQ-17)
 
-Run it once the goal's pull request is merged or closed, or when the run produced an `Augur:` line about a step that failed or did not fit. The session can do it itself, or hand it to the reflector (`agents/reflector.md`) for a fresh read.
+Run it once the goal's pull request is merged or closed, or when the run produced an `Augur:` line about a step that failed or did not fit. The session can do it itself, or hand it to the annalis (`agents/annalis.md`) for a fresh read.
 
 The one who reflects:
 
