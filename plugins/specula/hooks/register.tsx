@@ -47,11 +47,27 @@ const LAUNCHER = (key: string) => `office/open-${key}.html`
 const launcherPage = (key: string) =>
   `<!doctype html><meta charset="utf-8"><title>Office</title><script>location.replace('index.html?s=${key}'+location.hash)</script><a href="index.html?s=${key}">Open the office</a>\n`
 
+// Where the office page and its session files live: under the home, not the plugin, so a plugin loaded from a repo writes nothing into it (REQ-25).
+// The plugin's office page is copied there when missing or changed. Without a home, or when the copy fails, the plugin folder as before.
+async function homeOf($: EngineInterface): Promise<string> {
+  const home = (await $.env.get('HOME').catch(() => undefined)) || (await $.env.get('USERPROFILE').catch(() => undefined))
+  if (!home) return $.plugin.root
+  const base = `${home.replace(/[\\/]+$/, '')}/.claude/specula`
+  return placePage($, base).then(() => base, () => $.plugin.root)
+}
+
+async function placePage($: EngineInterface, base: string): Promise<void> {
+  const page = await $.fs.read(`${$.plugin.root}/office/index.html`)
+  const there = `${base}/office/index.html`
+  const old = (await $.fs.exists(there)) ? await $.fs.read(there) : undefined
+  if (old !== page) await $.fs.write(there, page)
+}
+
 // Writes the per-session launcher (idempotent) and returns the key and the page the Office button opens.
 // The key is set at session.start; after /reload-plugins that may not fire again, so an open with no key sets it here.
-async function prepare($: EngineInterface, known: string, cwd: string): Promise<{ key: string; page: string }> {
+async function prepare($: EngineInterface, base: string, known: string, cwd: string): Promise<{ key: string; page: string }> {
   const key = known || (await keyOf($, cwd))
-  const page = `${$.plugin.root}/${LAUNCHER(key)}`
+  const page = `${base}/${LAUNCHER(key)}`
   await $.fs.write(page, launcherPage(key))
   return { key, page }
 }
@@ -59,7 +75,7 @@ async function prepare($: EngineInterface, known: string, cwd: string): Promise<
 // Opens the office page in the browser; undefined when it opened, else why it did not.
 async function openOffice($: EngineInterface, page: string): Promise<string | undefined> {
   try {
-    const root = $.plugin.root
+    const root = page
     // The desktop app has no session.info, so a Windows root is recognised from its path instead.
     const windows = /^[A-Za-z]:[\\/]/.test(root) || root.startsWith('\\\\')
     // The engine rejects a bare `$.session` read, so the call itself is the check: where it is missing, it throws.
@@ -108,13 +124,16 @@ export const register: Register = on => {
   let key = ''
   // The directory the session runs in: the office page names the project from it.
   let cwd = ''
+  // The folder holding office/: set at session.start (homeOf).
+  let base = ''
   // Calls each agent made since its last turn ended: a turn with none (an acknowledgement, a shutdown) does not walk.
   const worked: Record<string, number> = {}
 
   on('session.start', async ($, e, next) => {
     cwd = e.cwd
+    base = await homeOf($)
     key = await keyOf($, cwd)
-    await prepare($, key, cwd).catch(() => undefined)
+    await prepare($, base, key, cwd).catch(() => undefined)
     await $.command.register({ name: 'office', description: 'Open the office: each agent at its desk, in the browser' })
     $.clock.every(TICK_MS, async () => {
       const now = await $.clock.now()
@@ -122,7 +141,7 @@ export const register: Register = on => {
       if (fresh !== key) {
         key = fresh
         written = ''
-        await prepare($, key, cwd).catch(() => undefined)
+        await prepare($, base, key, cwd).catch(() => undefined)
       }
       const agents = (await $.agent.list()).map(agent => ({
         id: agent.id,
@@ -143,7 +162,7 @@ export const register: Register = on => {
       const text = `window.office(${JSON.stringify(office(state, cwd))})\n`
       if (text !== written) {
         written = text
-        await $.fs.write(`${$.plugin.root}/${STATE(key)}`, text)
+        await $.fs.write(`${base}/${STATE(key)}`, text)
       }
     })
 
@@ -151,9 +170,10 @@ export const register: Register = on => {
   })
 
   on('command.run', { command: 'office' }, async $ => {
-    const why = await prepare($, key, cwd).then(opened => ((key = opened.key), openOffice($, opened.page)), String)
+    base ||= await homeOf($)
+    const why = await prepare($, base, key, cwd).then(opened => ((key = opened.key), openOffice($, opened.page)), String)
     if (why !== undefined) await update($, board, state => ({ ...state, officeFailed: true }))
-    return { text: why === undefined ? 'Office opened in the browser.' : `Open this in a browser: ${launcherUrl($.plugin.root, key)}` }
+    return { text: why === undefined ? 'Office opened in the browser.' : `Open this in a browser: ${launcherUrl(base, key)}` }
   })
 
   // A row above the prompt: who is working, any alert, and the Office button.
@@ -166,7 +186,8 @@ export const register: Register = on => {
     const { Box, Text, Button, Markdown } = $.ui.resolve(e)
     const width = e.surface === 'terminal' ? e.props.bodyColumns : undefined
     const office = async () => {
-      const why = await prepare($, key, cwd).then(opened => ((key = opened.key), openOffice($, opened.page)), String)
+      base ||= await homeOf($)
+      const why = await prepare($, base, key, cwd).then(opened => ((key = opened.key), openOffice($, opened.page)), String)
       if (why !== undefined) {
         $.ui.toast(`specula: office failed: ${why}`)
         await update($, board, state => ({ ...state, officeFailed: true }))
@@ -183,7 +204,7 @@ export const register: Register = on => {
         <Button key="office" plain label="Office" onPress={office} />
         {e.surface !== 'terminal' && state.officeFailed === true && (
           // A remote surface draws a file: link as text unless it can open it. It is offered only after an open failed, since the button opens the page.
-          <Markdown text={`[open file](${key ? launcherUrl($.plugin.root, key) : officeUrl($.plugin.root)})`} />
+          <Markdown text={`[open file](${key ? launcherUrl(base || $.plugin.root, key) : officeUrl(base || $.plugin.root)})`} />
         )}
       </Box>
     )
