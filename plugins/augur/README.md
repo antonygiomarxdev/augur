@@ -21,7 +21,7 @@ It injects the rules at session start, reminds the flow on each work prompt, and
 | `augur:writer-pi`, `augur:writer-opencode` | How to run one round of pi or opencode headless, read its cost and tell when it failed |
 | `augur:reviewer` | A fresh review of a pushed head, never by the author. Returns PASS or FAIL, each finding citing a row or a failed gate |
 
-When a step fails or does not fit, the session reports a line that starts with `Augur:`.
+When a step fails or does not fit, the session reports a line that starts with `Augur:`. When Augur itself is the cause, it also drafts a [field report](../../.github/ISSUE_TEMPLATE/field-report.yml) for the owner to publish.
 
 ## The writer is yours
 

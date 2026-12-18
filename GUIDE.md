@@ -36,7 +36,7 @@ The rules a session reads live in [`plugins/augur/RULES.md`](plugins/augur/RULES
 
 **Check and review.** The check is a command with a pass or fail result. Low risk (one module, covered by tests): the session's own rerun is the review. Shared code, security, data, a public interface or a migration: a fresh reviewer that did not write the code.
 
-**When something does not fit.** A failed step, a skill that does not match the task, two rules that disagree: the session says so in one line that starts with `Augur:`, and goes on the safe path. Those lines feed the lessons.
+**When something does not fit.** A failed step, a skill that does not match the task, two rules that disagree: the session says so in one line that starts with `Augur:`, and goes on the safe path. Those lines feed the lessons. When the cause is Augur itself, the session also drafts a field report for the Augur repo, with no project names, and publishes it once the owner says yes: Augur feedback travels as issues, not as messages between sessions.
 
 ## Merge setting
 
