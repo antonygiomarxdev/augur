@@ -10,9 +10,9 @@ The brief is the page the work runs from. Opus writes it with the owner; nobody 
 ## Steps
 
 1. **Read first.** Read the code and the documents the task touches (the request, the spec, CLAUDE.md or AGENTS.md). Ask only what the code and the documents cannot answer.
-2. **Write the brief** in this shape, short:
+2. **Write the brief** in this shape. Keep it short: it fits on one screen, each part a line or a few bullets. A brief that grows past that is two briefs.
    - **Goal:** one line, the outcome behind the task.
-   - **Must be true:** each thing that must hold when done, and for whom.
+   - **Must be true:** each criterion one line, pass or fail on its own, and for whom. "Faster" or "cleaner" is not a criterion; "the list loads in under 1 s with 500 rows" is.
    - **Files:** the files to change, and the ones that must not change.
    - **Check:** the command that proves it is done (tests, a script, a grep), and what it prints when it passes.
    - **Out of scope:** what this work does not do.
