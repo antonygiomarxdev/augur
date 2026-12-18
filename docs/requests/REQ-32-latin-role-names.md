@@ -55,3 +55,5 @@ Short path: `docs/DECISIONS.md`
 Short path: `docs/requests/REQ-32-latin-role-names.md`
 Short path: `.changeset/latin-role-names.md`
 Short path: `.changeset/latin-names-round-2.md`
+Short path: `plugins/memoria/.claude-plugin/plugin.json`
+Short path: `.changeset/bump-memoria-cohors.md`
