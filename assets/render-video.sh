@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Renders assets/how-it-works.svg to assets/puppeteering.mp4, for sites that take no SVG.
+# Renders assets/how-it-works.svg to assets/augur.mp4, for sites that take no SVG.
 # Needs chromium and ffmpeg. One browser per frame: slower, but a hung browser costs one frame.
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
@@ -29,5 +29,5 @@ count=$(find "$work" -name 'f_*.png' -size +0 | wc -l)
 [ "$count" -eq 480 ] || { echo "only $count of 480 frames" >&2; exit 1; }
 
 ffmpeg -y -loglevel error -framerate 20 -i "$work/f_%04d.png" -c:v libx264 -preset slow -crf 20 \
-  -pix_fmt yuv420p -movflags +faststart "$here/puppeteering.mp4"
-echo "wrote assets/puppeteering.mp4"
+  -pix_fmt yuv420p -movflags +faststart "$here/augur.mp4"
+echo "wrote assets/augur.mp4"

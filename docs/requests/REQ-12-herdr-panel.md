@@ -1,6 +1,8 @@
 # REQ-12: a panel for the herdr desktop app
 
-Status: Accepted
+Status: Merged into REQ-21
+
+Retired 2026-12-18: the owner had `mods/puppet-herdr` and the public state file deleted (REQ-21).
 
 ## Summary
 

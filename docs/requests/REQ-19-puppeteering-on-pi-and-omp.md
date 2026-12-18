@@ -1,12 +1,12 @@
 # REQ-19: puppeteering runs on pi and omp, with the engine as its own package
 
-Status: Open
+Status: Merged into REQ-20
 
 ## Summary
 
 Puppeteering works today only where the platform provides agent teams: Claude Code. The owner wants the same method — one coordinator, a shared pile, teammates by role, a report that is a claim — to work on pi and on omp, and the agent-teams engine to be separable so it can be published on its own. Pi and omp do not provide a task list, mailboxes or a teammate process, so the engine has to supply them.
 
-Last change: 2026-12-09, written from the owner's session on 2026-12-09.
+Last change: 2026-12-18, retired: the owner stopped the integration into pi (REQ-20); the engine was archived outside the repo.
 
 ## Who asked and when
 The owner, 2026-12-09, in a working session on this repo.

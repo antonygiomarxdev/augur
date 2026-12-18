@@ -1,4 +1,4 @@
-// Mirrors what office() in mods/puppet-monitor/hooks/theatre.ts writes to state-<key>.js. Re-declared on purpose: no imports across the plugin boundary.
+// Mirrors what office() in plugins/specula/hooks/theatre.ts writes to state-<key>.js. Re-declared on purpose: no imports across the plugin boundary.
 export type Alert = { kind: 'loop' | 'stuck' | 'quiet'; text: string }
 export type Report = { at: number; text: string; to?: string }
 export type HistoryEvent = { at: number; id: string; subject: string; kind: 'created' | 'taken' | 'done'; who?: string }

@@ -31,7 +31,7 @@ Thanks for being here. This guide gets better when people run it on real work an
 - **Honesty about limits.** Say what you did not measure.
 - **Short sentences, and nothing private.** No customer data, secrets or internal project details in examples.
 
-Keep the guide about running teams of agents. General prompting tips belong elsewhere.
+Keep the guide about how Augur works. General prompting tips belong elsewhere.
 
 Agent-written contributions are welcome, of course. You are still the one vouching for them: read the diff.
 
@@ -41,4 +41,4 @@ By taking part, you agree to the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## Versions
 
-Each mod keeps its version in `.claude-plugin/plugin.json` and its changes in `CHANGELOG.md` next to it, with SemVer. puppet-monitor's `office-app/package.json` mirrors the plugin's version, and a test fails if they differ. Add each change under `## Unreleased` in the same commit. To release, rename that section to the new version, bump both files, merge to main, and tag `puppet-monitor@<version>`.
+Each plugin keeps its version in `.claude-plugin/plugin.json` and its changes in `CHANGELOG.md` next to it, with SemVer. specula's `office-app/package.json` mirrors its plugin version, and a test fails if they differ. Add each change under `## Unreleased` in the same commit. To release, rename that section to the new version, bump both files, merge to main, and tag `<plugin>@<version>`, for example `specula@0.2.0`.

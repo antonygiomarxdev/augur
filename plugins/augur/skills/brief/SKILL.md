@@ -1,0 +1,27 @@
+---
+name: brief
+description: Use before any multi-step work - a feature, a fix across files, a refactor, research that feeds a change. Refine a brief with the owner until the owner approves it, so the work starts from one agreed page instead of a guess.
+---
+
+# Brief (Augur step 1)
+
+The brief is the page the work runs from. Opus writes it with the owner; nobody starts the work before the owner says it is right.
+
+## Steps
+
+1. **Read first.** Read the code and the documents the task touches (the request, the spec, CLAUDE.md or AGENTS.md). Ask only what the code and the documents cannot answer.
+2. **Write the brief** in this shape, short:
+   - **Goal:** one line, the outcome behind the task.
+   - **Must be true:** each thing that must hold when done, and for whom.
+   - **Files:** the files to change, and the ones that must not change.
+   - **Check:** the command that proves it is done (tests, a script, a grep), and what it prints when it passes.
+   - **Out of scope:** what this work does not do.
+   - **Decisions for the owner:** only the few that matter, each with your recommendation. Default the rest and say so.
+3. **Refine with the owner.** Show the brief, take the corrections, show it again. The owner approves it in their own words; you never mark it approved yourself.
+4. **Save it** where the project keeps such pages: a Scriptorium request or spec when the project uses Scriptorium, otherwise the plan in the conversation is enough.
+
+Then go to `augur:work`.
+
+## Skip when
+
+A question, a one-file read or a one-line fix: no brief.

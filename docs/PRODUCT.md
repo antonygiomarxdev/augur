@@ -1,29 +1,34 @@
-# Puppeteering: product overview
+# Augur: product overview
 
 Status: Draft
 
 ## Summary
 
-Puppeteering is a field guide and two add-ons for people who run a team of AI coding agents on real work. It starts on Claude Code. It serves the owner who runs a team, the coordinator session that coordinates it, and the teammates who do the work. The rules that matter most: one coordinator per goal and worktree, a shared pile of tasks, a report is a claim until someone reruns the check, and whoever wrote it does not review it. What must hold is enforced by a rule the machine runs, not by a line of advice.
+Augur is an opinionated way to work with Claude Code, shipped as four Claude Code plugins. It serves one owner who gives work to Claude Code sessions. Opus refines a brief with the owner until the owner approves it. Then one session does the work, and a cheap writer model, driven through pi, writes the code. Teams are opt-in. A report is a claim until a command proves it, and whoever wrote the code does not review it. What must hold is enforced by a hook, not by a line of advice.
 
-Last change: 2026-11-20, adopted into the chain as a draft; lessons cited by line
+Last change: 2026-12-18, rewritten for Augur after REQ-20 and REQ-21: one session by default, teams opt-in, four plugins; herdr and pi engine removed
 
 Decisions not yet absorbed: [DECISIONS.md](DECISIONS.md). Terms: [GLOSSARY.md](GLOSSARY.md).
 
 ## 1. Problem
 
-Starting ten agents takes a minute; knowing that what they built is right takes all of the owner's attention (README, "Why this exists"). Runs of the method in this repo recorded these failures, each in LESSONS.md:
+Starting ten agents takes a minute; knowing that what they built is right takes all of the owner's attention. Runs of the earlier team method in this repo recorded these failures, each in LESSONS.md:
 
 - Three builders on one pile built the same task twice three times, because the owner was set late ([archived lesson, "2026-11: several builders of one role duplicate work"](retro/lessons/2026-11.md#2026-11-several-builders-of-one-role-duplicate-work)).
-- A change to a task already marked done was lost: the builder answered "task 9 is already done" ([LESSONS.md, "2026-11: a change to a finished task needs a new task"](../LESSONS.md#2026-11-a-change-to-a-finished-task-needs-a-new-task), a lesson from another session).
-- Five times an assignment crossed the teammate's idle notice and the teammate said "already done" about the previous task ([LESSONS.md, "2026-11: a change to a finished task needs a new task"](../LESSONS.md#2026-11-a-change-to-a-finished-task-needs-a-new-task), a lesson from another session).
-- Both review rounds failed work that had 48 to 52 passing tests: promised checks that did not exist, and a stop rule that could loop ([LESSONS.md, "2026-11: a change to a finished task needs a new task"](../LESSONS.md#2026-11-a-change-to-a-finished-task-needs-a-new-task), a lesson from another session).
-- A coordinator called the work ready before the last review report arrived, and a real blocker shipped unreviewed ([LESSONS.md, "2026-11: a change to a finished task needs a new task"](../LESSONS.md#2026-11-a-change-to-a-finished-task-needs-a-new-task), a lesson from another session).
-- Fresh sessions received the rules and still did not start a team ([LESSONS.md, "2026-11: sessions got the rules but did not start a team"](../LESSONS.md#2026-11-sessions-got-the-rules-but-did-not-start-a-team)).
+- A change to a task already marked done was lost: the builder answered "task 9 is already done" ([LESSONS.md, "2026-11: a change to a finished task needs a new task"](retro/lessons/2026-11.md#2026-11-a-change-to-a-finished-task-needs-a-new-task), a lesson from another session).
+- Five times an assignment crossed the teammate's idle notice and the teammate said "already done" about the previous task ([LESSONS.md, "2026-11: a change to a finished task needs a new task"](retro/lessons/2026-11.md#2026-11-a-change-to-a-finished-task-needs-a-new-task), a lesson from another session).
+- Both review rounds failed work that had 48 to 52 passing tests: promised checks that did not exist, and a stop rule that could loop ([LESSONS.md, "2026-11: a change to a finished task needs a new task"](retro/lessons/2026-11.md#2026-11-a-change-to-a-finished-task-needs-a-new-task), a lesson from another session).
+- A coordinator called the work ready before the last review report arrived, and a real blocker shipped unreviewed ([LESSONS.md, "2026-11: a change to a finished task needs a new task"](retro/lessons/2026-11.md#2026-11-a-change-to-a-finished-task-needs-a-new-task), a lesson from another session).
 - A teammate killed the owner's browser by killing a process by name ([docs/retro/lessons/2026-11.md, "2026-11: a teammate killed the owner's browser"](retro/lessons/2026-11.md#2026-11-a-teammate-killed-the-owners-browser)).
-- A resumed coordinator kept running beside its old self, and both led the same pull requests ([LESSONS.md, "2026-11: a resumed lead kept running beside its old self"](../LESSONS.md#2026-11-a-resumed-lead-kept-running-beside-its-old-self), a lesson from another session).
+- A resumed coordinator kept running beside its old self, and both led the same pull requests ([LESSONS.md, "2026-11: a resumed lead kept running beside its old self"](retro/lessons/2026-11.md#2026-11-a-resumed-lead-kept-running-beside-its-old-self), a lesson from another session).
 - A task dependency cleared when the blocking task completed, not when its PR merged, so two PRs were built on the wrong base (issue #10, 2026-11-19).
 - The owner cannot see what each agent is doing without asking the coordinator (memory note (paraphrase), monitor purpose, 2026-11-18).
+
+Most of these failures came from running a team on work that did not need one. The rules forced a task pile and fixed roles (builder, researcher, reviewer, tester) on every multi-step prompt (REQ-20, inventory of 2026-12-18). Outside evidence points the same way:
+
+- Anthropic's "Unhobbling agent harnesses" advises against predefined specialist roles and mandatory delegation, at about 55% more cost (REQ-20).
+- The official Agent Teams docs call teams experimental and token-heavy, and best for independent work (REQ-20).
+- Probes RC-2 to RC-4 measured no gain from the Claude layer on a scoped task, at 30 to 70 times pi's cost ([rule ledger](retro/rule-ledger.md), rows RC-2 to RC-4; three of its four rows are `confounded`).
 
 Counted from LESSONS.md, the git log and GitHub on 2026-11-20 (D-10):
 
@@ -32,95 +37,116 @@ Counted from LESSONS.md, the git log and GitHub on 2026-11-20 (D-10):
 - Runs that LESSONS counts: a pile of about 40 tasks with 3 builders and 1 reviewer; 15 tasks with 2 builders and 1 reviewer in 2 review rounds; 16 tasks on another project (issue #10); 7 pull requests at once; 9 fresh-session probes (3 + 3 + 3); one conversation with 143 wake-ups and 791 requests.
 - Not countable from the repo: the number of sessions and of runs that left no commit. The owner is the only source.
 
+These counts were not redone after 2026-11-20.
+
 ## 2. Product
 
-Puppeteering is one product: a method, with two add-ons (D-11). It runs on Claude Code first and may be extended to other platforms later (D-12); in this version the platform is a fact in section 9, not what the product is.
+Augur is one product: a way of working, shipped as one Claude Code marketplace with four plugins, each under its own name (REQ-21). It runs on Claude Code (D-12).
 
-- **The method.** A written way of working for one coordinator and its teammates (the platform calls the coordinator its team lead): roles, a shared pile of tasks, independent review, checks for every claim. It marks what was measured and what was only observed, and it links the official docs for every topic.
-- **The rules that run.** An add-on that gives every session the method at start, reminds a coordinator to fill the pile before it spawns anyone, and sends an idle teammate back to its open task.
-- **The monitor.** An add-on that shows, outside the coordinator's conversation, what every agent is doing, since when, on which task, and what is stuck.
+- **augur (the core).** Injects the rules at session start, reminds the flow on each work prompt in the main session, and blocks merging unless the owner allows it. Skills `brief` and `work`, agent `reviewer`.
+- **cohors (optional).** The skill `team`: generic teammates, one per independent piece, only when a team pays.
+- **memoria (optional).** The skills `reflect` and `probe`, the agents `reflector` and `judge`: at most one lesson per run, and a blind probe before a rule changes.
+- **specula (optional).** The monitor: a band above the prompt and an office in the browser that show what every agent is doing, since when, and what is stuck.
+
+The written way of working (README, ONBOARDING, GUIDE, LESSONS, REFERENCES) explains why each rule exists.
 
 ```mermaid
 flowchart LR
-  O[Owner] --> L[Coordinator]
-  L --> P[(Pile of tasks)]
-  P --> T[Teammates by role]
-  T --> R[Report with evidence]
-  R --> L
-  M[Monitor] -.reads.-> T
-  M -.shows.-> O
+  O[Owner] --> B[Brief with Opus]
+  B --> S[One session]
+  S --> P[pi writes with a cheap model]
+  P --> C[Check: command and output]
+  C --> R[Review scaled by risk]
+  R --> O
+  S -.opt-in.-> T[Generic teammates]
+  M[specula] -.shows.-> O
 ```
 
 ## 3. Users
 
-- **Owner:** the person who gives one goal to a coordinator and reads what the team did. Works on Windows, macOS or Linux, in a terminal or in the desktop app.
-- **Coordinator:** the session that splits a goal, writes the tasks, assigns, verifies, commits. Reads the method at the start of a session.
-- **Teammate:** a builder, reviewer, researcher or ops session that takes the next free task for its role and reports with evidence.
+- **Owner:** the person who approves the brief and reads what was done. Works on Windows, macOS or Linux, in a terminal or in the desktop app.
+- **Session:** the main Claude Code session. It refines the brief, drives pi, runs the check, commits, and reports to the owner.
+- **Teammate:** a generic session that owns one piece end to end, only when a team is opt-in (cohors). A teammate has no fixed role, unlike the role in the glossary (Q-22).
 
-The owner is the only user (D-8). Coordinator and teammate are sessions the owner starts.
+The owner is the only user (D-8). The session and its teammates are sessions the owner starts.
 
 ## 4. Principles
 
-1. **One coordinator per goal and worktree.** A coordinator owns one thing to finish, splits it and drives it to done. Two coordinators that collide mean the split was wrong. (Owner, 2026-11-18; memory note (paraphrase): hand it one thing to finish completely; it splits the work, coordinates its teammates and drives it to done.)
-2. **A pile, not a chain of orders.** Tasks carry their dependencies, and teammates take the next free one.
-3. **A report is a claim.** Read the command and its output, then run the check again.
-4. **Whoever wrote it does not review it.** A session that did not watch the work is not swayed by the reasoning behind it.
-5. **What must hold is enforced.** A line in a document is advice; a rule the machine runs every time is a guarantee. Delete rules that are only preferences.
-6. **The coordinator stays free.** It delegates reading, editing, research and long runs by role, and keeps for itself only talking to the owner, tasks, verification and commits.
-7. **Evidence over assertion.** Every rule in the method comes from a run or an official source, says which, and says what was not measured.
-8. **Know without asking.** The owner can tell what any agent is doing and why without asking the coordinator. Information comes before looks. (Owner, 2026-11-18; memory note (paraphrase): can I tell what an agent is doing and why, without asking the lead?)
-9. **Every behaviour fits the owner's OS and surface.** Nothing is done until it is checked on the surfaces it claims, or says which it was not. (Owner, 2026-11-18; memory note (paraphrase): everything built for puppeteering mods must know the OS (Windows, macOS, Linux) and where it runs: the terminal, the desktop app, or another remote surface.)
+1. **Agree the brief first.** Opus refines the brief with the owner until the owner approves it. Work that starts from a guess ends in rework. (REQ-20)
+2. **One session by default; teams are opt-in.** A team runs only for independent pieces on disjoint files, a real parallel gain, or a fresh judge, and the session says which. Teammates are generic: no fixed roles and no mandatory delegation. (REQ-20; replaces "one coordinator per goal with a team by role", D-1 and D-4)
+3. **A cheap model writes.** The session reads, plans, checks and commits; pi, in its factory configuration, writes the code with a cheap model. (REQ-20)
+4. **A report is a claim.** Read the command and its output, then run the check again.
+5. **Whoever wrote it does not review it.** Review is scaled by risk: low risk is the session's own rerun of the check; shared code, security, data or a public interface gets a fresh reviewer. (REQ-20)
+6. **What must hold is enforced.** A line in a document is advice; a hook the machine runs every time is a guarantee. Delete rules that are only preferences.
+7. **Evidence over assertion.** Every rule comes from a run or an official source, says which, and says what was not measured. A rule changes only after a blind probe.
+8. **Know without asking.** The owner can tell what any agent is doing and why without asking the session. Information comes before looks. (Owner, 2026-11-18; memory note (paraphrase): can I tell what an agent is doing and why, without asking the lead?)
+9. **Every behaviour fits the owner's OS and surface.** Nothing is done until it is checked on the surfaces it claims, or says which it was not. (Owner, 2026-11-18; memory note (paraphrase), D-3)
+10. **Report what does not fit.** When a step fails or a rule does not fit, the session tells the owner in one line that starts with `Augur:`, and keeps going on the safe path. (REQ-20)
 
 ## 5. Use cases
 
 | ID | Name | Description |
 |---|---|---|
-| UC-1 | Learn the method | An owner or a session reads the onboarding and guide and knows how to set up and run a team, and what failed before. |
-| UC-2 | Start a team from a goal | A coordinator turns one goal into a pile of tasks with owners, dependencies and checks, then starts one standing teammate per role. |
-| UC-3 | Get the rules in every session | A session receives the method at start, resume, clear and compaction without the owner pasting anything. |
-| UC-4 | Keep teammates on their tasks | A teammate that goes idle with work left is sent back to the right task, and told which task is new. |
-| UC-5 | Watch what every agent is doing | The owner sees each agent's task, current action, last words, history and alerts for stuck, looping or quiet, without asking the coordinator. |
+| UC-1 | Learn the way of working | An owner or a session reads the onboarding and guide and knows the flow, when a team pays, and what failed before. |
+| UC-2 | Agree a brief and do the work | Opus and the owner agree a brief; then one session drives pi to write the code, runs the brief's check and pastes its output. |
+| UC-3 | Get the rules in every session | A session receives the rules at start, resume, clear and compaction, and a reminder of the flow on each work prompt, without the owner pasting anything. |
+| UC-5 | Watch what every agent is doing | The owner sees each agent's task, current action, last words, history and alerts for stuck, looping or quiet, without asking the session. |
 | UC-6 | Open the monitor on any surface | The owner opens the monitor from the terminal or the desktop app on any OS, and learns plainly when it could not open. |
-| UC-7 | Report what the method got wrong | The owner files a field report or docs mismatch, and the method changes with the run that shows it. |
-| UC-8 | Run a team in the desktop app | The owner gets the pile, roles, independent review and the monitor in the desktop app too, not only in the terminal (D-16). |
-| UC-9 | See the team in the herdr app | The owner sees each Claude Code agent herdr runs, with its status, its session's open tasks and its alerts, in a panel of the Herdr desktop app (D-33). |
+| UC-7 | Report what the way of working got wrong | The owner files a field report or docs mismatch, or the session reports an `Augur:` line, and the rules change with the run that shows it. |
+| UC-8 | Work in the desktop app | The owner gets the brief, the work, independent review and the monitor in the desktop app too, not only in the terminal (D-16). |
+| UC-10 | Run a team only when it pays | The session splits an approved brief into independent pieces, starts one generic teammate per piece, collects each check's output, and says why a team was used (cohors). |
+| UC-11 | Learn from a run | A finished run leaves at most one lesson, and a rule changes only after a blind probe recorded in the rule ledger (memoria). |
+| UC-12 | Choose who merges | The owner sets per project whether the owner or the session merges; by default the owner does, and a hook blocks the agents' merges (REQ-18). |
+
+UC-4 (keep teammates on their tasks) and UC-9 (the herdr panel) are retired: the idle hook and the herdr panel were deleted (REQ-20, REQ-21). Their IDs are not reused.
 
 ## 6. Scope
 
-In this version: the written method (guide, onboarding, lessons, references), the rules add-on and the monitor. Platform: Claude Code first (D-12); other platforms are later and out of this version, except the Herdr desktop app panel (D-33). The desktop app is in (D-16). Out: the demo video, sprite and social drafts (D-7), a coordinator of coordinators (D-6), anything that runs the agents for you (a scheduler or an orchestrator), peer-to-peer coordination between coordinators, general prompting advice, and any claim about a surface or OS that nobody ran.
+In this version: the written way of working (README, onboarding, guide, lessons, references) and the four plugins augur, cohors, memoria and specula (REQ-21). Platform: Claude Code (D-12). The desktop app is in (D-16). pi is the writer the session drives; Augur does not extend or integrate into pi (REQ-20).
+
+Out: the Herdr desktop app panel and the monitor state file only it read (REQ-21); the pi engine and REQ-19 (REQ-20); fixed roles, including the tester role (REQ-20); a task pile and a team by default (REQ-20); the demo video, sprite and social drafts (D-7); a coordinator of coordinators (D-6); peer-to-peer coordination between sessions (D-5); general prompting advice; and any claim about a surface or OS that nobody ran.
 
 ## 7. Slice map
 
 | Slice | Folder | Covers | Use cases |
 |---|---|---|---|
-| method | `docs/method/` | The guide, onboarding, lessons, references and contributing | UC-1, UC-2, UC-7, UC-8 |
-| teams | `docs/teams/` | The rules add-on: session rules, reminder, idle redirect | UC-3, UC-4 |
-| monitor | `docs/monitor/` | The monitor, its band and its office page | UC-5, UC-6 |
-| herdr | `docs/herdr/` | The Herdr desktop app panel: a public monitor state file, the panel, its install | UC-9 |
+| method | `docs/method/` | The guide, onboarding, lessons, probes, the judge and the reflector | UC-1, UC-2, UC-7, UC-8, UC-11 |
+| roles | `docs/roles/` | The `reviewer` agent | UC-2 |
+| merge | `docs/merge/` | The merge setting, the merge-gate hook and its docs | UC-12 |
+| monitor | `docs/monitor/` | specula: the band and the office page | UC-5, UC-6 |
+| ops | `docs/ops/` | Releases, changesets, version checks and Scriptorium install | none |
+
+No folder covers UC-3 (rules injection and the reminder) or UC-10 (cohors) yet. See Q-21.
 
 ## 8. Success criteria
 
-Set by the owner on 2026-11-20 (D-9):
+Set by the owner on 2026-11-20 (D-9). Criteria 2 to 4 still hold:
 
-1. A fresh session in any project starts the pile and a team on a multi-step prompt, in 3 of 3 probes. Measured by probe runs; the first three probes in LESSONS did not all pass.
-2. No two agents take the same task in a run: no double claim, by two teammates or by two coordinators. Measured per run from the task files and LESSONS.
+2. No two agents take the same task in a run: no double claim, by two teammates or by two sessions. Measured per run from the task files and LESSONS.
 3. No task is built twice in a run. Measured per run from the task files and the branches.
-4. The owner knows what each agent is doing without asking the coordinator. Judged by the owner on a real run with the monitor.
+4. The owner knows what each agent is doing without asking the session. Judged by the owner on a real run with the monitor.
+
+Criterion 1 ("a fresh session in any project starts the pile and a team on a multi-step prompt, in 3 of 3 probes") is overturned by REQ-20: a team is no longer the default. Its replacement is Q-20.
 
 ## 9. Constraints and facts
 
 | Fact | Effect | Verified |
 |---|---|---|
-| Claude Code is the first platform; the product may be extended to others later (D-12) | PRODUCT and FRDs name Claude Code as a fact. Platform-specific rules live in the TP | Owner, 2026-11-20 |
-| Agent teams are an experimental feature of Claude Code, switched on by a setting | The method depends on it and can break when it changes | README, "Quick start"; official agent-teams page |
-| The official desktop page says: "Agent teams: coordinated teams, where Claude as the team lead assigns tasks to teammates from a shared task list, are available in the CLI, not in Desktop." It points to dynamic workflows for multi-agent work in Desktop | The owner wants the desktop app to work (D-16), so the desktop path cannot rest on agent teams; FRD METHOD-05 says how it does | https://code.claude.com/docs/en/desktop, read 2026-11-20 |
-| A teammate does not see the coordinator's conversation | Every task carries its whole brief | GUIDE, "The pile" |
-| The desktop app ran named agents as subagents with no task tools (one Windows 11 run) | Consistent with the desktop page above; issue #8 is closed | GUIDE, "In the desktop app"; issue #8 |
-| Teams do not isolate teammates' files | Every running task names files no other task writes | GUIDE, "Files and worktrees" |
-| A mod receives thinking blocks with empty text | The monitor shows that an agent thinks, not what | ONBOARDING, section 7 |
-| Windows drops the query of a file link it opens | The monitor opens a launcher page | monitor README, "Where it runs" |
-| Tested on one Claude Code version, and only on Windows | macOS, Linux and split panes are not verified | ONBOARDING, section 1 and 7 |
+| Claude Code is the platform (D-12) | PRODUCT and FRDs name Claude Code as a fact. Platform-specific rules live in the TP | Owner, 2026-11-20 |
+| The session drives pi, which must be on the `PATH`; the writer runs `pi -p --no-session --mode json --model opencode-go/deepseek-v4.1-flash` | Without pi, `augur:work` cannot hand off the writing | README, "Quick start"; plugins/augur/README.md |
+| Agent teams are an experimental feature of Claude Code, switched on by a setting | cohors depends on it and can break when it changes; the core does not | REQ-20; official agent-teams page |
+| The official desktop page says: "Agent teams: coordinated teams, where Claude as the team lead assigns tasks to teammates from a shared task list, are available in the CLI, not in Desktop." | A team in the desktop app cannot rest on agent teams (D-16) | https://code.claude.com/docs/en/desktop, read 2026-11-20 |
+| A teammate does not see the session's conversation | Every piece carries its whole brief | GUIDE, "When a team pays" |
+| Teams do not isolate teammates' files | A team runs only on pieces with disjoint files | REQ-20; GUIDE, "When a team pays" |
+| The merge gate reads words, not shell syntax, and cannot see every path to `main` | It is a guard rail; branch protection on GitHub is the real gate | plugins/augur/README.md, "Merge setting" |
+| A mod receives thinking blocks with empty text | The monitor shows that an agent thinks, not what | plugins/specula/README.md, "What it cannot show" |
+| Windows drops the query of a file link it opens | The monitor opens a launcher page | plugins/specula/README.md, "Where it runs" |
+| The hooks were tested only in the terminal, and only on Windows | macOS, Linux and the desktop app are not verified | plugins/augur/README.md, "Where it runs"; ONBOARDING |
 
 ## 10. Open questions
 
-None open. The owner answered Q-1 to Q-19 on 2026-11-20; each answer is a decision, D-6 to D-24, in the adoption plan. The code-versus-document pass (D-19, task 92) may add Q-n.
+The owner answered Q-1 to Q-19 on 2026-11-20 (D-6 to D-24). REQ-20 and REQ-21 open these:
+
+- **Q-20.** What replaces success criterion 1? Recommendation: "a fresh session in any project asks for a brief before multi-step work, and starts no team by default, in 3 of 3 probes".
+- **Q-21.** Which slice holds UC-3 (rules and reminder) and UC-10 (cohors)? Recommendation: a new slice `core` for UC-3 and a new slice `cohors` for UC-10, created when their first request is accepted.
+- **Q-22.** D-1, D-4, D-25, D-26, D-27, D-31 and D-33 rest on fixed roles, a coordinator that delegates, or herdr; the glossary still defines Coordinator, Teammate (with a role), Pile and Add-on for the old product. Recommendation: mark those decisions superseded by REQ-20 and REQ-21, and redefine Teammate as a generic session with no role.

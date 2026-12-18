@@ -8,7 +8,7 @@ export default defineConfig({
   base: './',
   plugins: [react(), viteSingleFile()],
   build: {
-    outDir: resolve(import.meta.dirname, '../mods/puppet-monitor/office'),
+    outDir: resolve(import.meta.dirname, '../plugins/specula/office'),
     // The plugin folder also holds state*.js and .gitignore: never wipe it.
     emptyOutDir: false,
     // Assets are imported and inlined; the artist's public/ folder must not leak into the plugin.
