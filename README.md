@@ -40,7 +40,19 @@ flowchart LR
 
 When a step fails or does not fit, the session tells you in one line that starts with `Augur:`.
 
-Teams are opt-in. They pay only for independent pieces on disjoint files, real parallel gain, or a fresh judge. Workers are generic: no fixed roles.
+### Session, subagent or team
+
+Teams are opt-in. Take the first row that fits:
+
+| If | Use |
+| --- | --- |
+| It is one piece of work | This session, driving pi |
+| A step needs a reader who has not seen the work, such as a review | One subagent |
+| The answer is spread over many files and only the conclusion matters | One subagent |
+| Two or more independent, long pieces on disjoint files | Parallel subagents, with `cohors:team` |
+| Those workers must talk while they work | An agent team, with `cohors:team` |
+
+Workers are generic: no fixed roles. Which skill to take at each step is in [the guide](GUIDE.md#which-skill-which-shape).
 
 ## The plugins
 

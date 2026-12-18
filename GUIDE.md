@@ -8,6 +8,7 @@ The rules a session reads live in [`plugins/augur/RULES.md`](plugins/augur/RULES
 
 - [The flow](#the-flow)
 - [Merge setting](#merge-setting)
+- [Which skill, which shape](#which-skill-which-shape)
 - [When a team pays](#when-a-team-pays)
 - [Verify, do not relay](#verify-do-not-relay)
 - [Review](#review)
@@ -46,6 +47,36 @@ pi keeps its factory configuration. A round with no output after 10 minutes is s
 ## Merge setting
 
 Who merges a pull request is set per project in `.puppeteering/config.json`. The default is the owner. With `"merge": "auto"`, the session merges once the gates and the review pass. See [`plugins/augur/README.md`](plugins/augur/README.md#merge-setting) for the exact rules, what the merge gate blocks, and how to make GitHub itself hold the line.
+
+## Which skill, which shape
+
+Pick the skill by the step, and the shape by the work. This is this guide's own choice, built on the measurements under [When a team pays](#when-a-team-pays).
+
+**Which skill.**
+
+| The situation | Take |
+| --- | --- |
+| A question, a one-file read, a one-line fix | No skill: answer or do it |
+| Multi-step work with no approved brief or spec | `augur:brief`; with Scriptorium, `scriptorium:request`, then its spec |
+| An approved brief or spec, code to write | `augur:work` |
+| A bug in behaviour that already has an FRD (Scriptorium) | `scriptorium:fix`, then `augur:work` |
+| CI, configuration, dependencies, a refactor (Scriptorium) | `scriptorium:ops`, then `augur:work` |
+| Code is ready and touches shared code, security, data or a public interface | `augur:reviewer`; with Scriptorium, `scriptorium:review` |
+| A run went wrong or a rule did not fit | `memoria:reflect` |
+| A rule should change | `memoria:probe`; the rule changes only on its RC-n row |
+| Something visual for Augur | `augur-design` (this repo only) |
+
+**Which shape.** Ask in this order and stop at the first yes.
+
+| Question | Shape | Why |
+| --- | --- | --- |
+| Is it one piece of work? | **This session** drives pi | No context to hand over, nothing to merge back. The default. |
+| Does a step need a reader that has not seen the work (review, probe judge)? | **One subagent** | A fresh context is the point; it reports and ends. |
+| Is the answer spread over many files, and only the conclusion matters (a search, a map, a side question)? | **One subagent** | Its file dumps stay out of this session's context. |
+| Are there two or more pieces on disjoint files that do not wait on each other, each long enough that parallel saves real time? | **Parallel subagents** (`cohors:team`) | Each owns one piece end to end and reports. They do not talk to each other. |
+| Must those workers talk to each other while they work (a shared contract, a hand-off)? | **Agent team** in the terminal (`cohors:team`) | Only a team has a shared task list and messages. Most token-heavy shape. |
+
+A subagent does not see this conversation: its prompt carries the goal, the files, the check and "report, do not commit". Whatever the shape, this session reruns one check before it commits, and says which shape it chose and why.
 
 ## When a team pays
 

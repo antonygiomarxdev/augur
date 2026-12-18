@@ -17,6 +17,7 @@ The rules are **injected by the `augur` plugin** from `plugins/augur/RULES.md`. 
 | `plugins/specula/` | The monitor: the office page and the band |
 | `office-app/` | Office source (Phaser + React). `plugins/specula/office/index.html` is generated: never edit it |
 | `tools/` | Repo checks |
+| `DESIGN.md` | Visual language and tokens; apply with the project skill `augur-design` |
 
 ## Commands
 
