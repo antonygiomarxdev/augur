@@ -9,7 +9,7 @@
   "plugins": [
     {
       "name": "augur",
-      "description": "The core: brief with the owner, one session works while pi writes, check and review by risk.",
+      "description": "The core: brief with the owner, the lead delegates to subagents that drive pi, check and review by risk.",
       "source": "./plugins/augur",
       "category": "productivity"
     },

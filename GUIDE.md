@@ -25,7 +25,7 @@ The rules a session reads live in [`plugins/augur/RULES.md`](plugins/augur/RULES
 | Step | Who | Skill |
 | --- | --- | --- |
 | 1. Brief | Opus and the owner, until the owner approves | `augur:brief` |
-| 2. Work | One session drives the project's writer, a headless coding CLI | `augur:work`, then `augur:writer-<name>` |
+| 2. Work | The lead delegates each piece to a Sonnet subagent that drives the project's writer, a headless coding CLI | `augur:work`, `augur:driver`, then `augur:writer-<name>` |
 | 3. Check | The session runs the brief's check and pastes its output | |
 | 4. Review | Scaled by risk | `augur:reviewer` |
 | 5. Learn | Reflect on the run, probe a rule change | `memoria:reflect`, `memoria:probe` |
@@ -64,22 +64,19 @@ Pick the skill by the step, and the shape by the work. This is this guide's own 
 
 | Question | Shape | Why |
 | --- | --- | --- |
-| Is it one piece of work? | **This session** drives the writer | No context to hand over, nothing to merge back. The default. |
+| Is it one piece of work? | **One `augur:driver` subagent** drives the writer | The writer run stays out of the lead's context and the lead stays free for the owner. The default. |
 | Does a step need a reader that has not seen the work (review, probe judge)? | **One subagent** | A fresh context is the point; it reports and ends. |
 | Is the answer spread over many files, and only the conclusion matters (a search, a map, a side question)? | **One subagent** | Its file dumps stay out of this session's context. |
-| Are there two or more pieces on disjoint files that do not wait on each other, each long enough that parallel saves real time? | **Parallel subagents** (`cohors:team`) | Each owns one piece end to end and reports. They do not talk to each other. |
+| Are there two or more pieces on disjoint files that do not wait on each other? | **Parallel `augur:driver` subagents** | Each owns one piece end to end and reports. They do not talk to each other. |
 | Must those workers talk to each other while they work (a shared contract, a hand-off)? | **Agent team** in the terminal (`cohors:team`) | Only a team has a shared task list and messages. Most token-heavy shape. |
 
 A subagent does not see this conversation: its prompt carries the goal, the files, the check and "report, do not commit". Whatever the shape, this session reruns one check before it commits, and says which shape it chose and why.
 
 ## When a team pays
 
-One session is the default. Teams and subagents cost tokens: each one rereads the context. Anthropic measured multi-agent systems at "about 15x more tokens than chats" and found most coding tasks less parallel than research ([multi-agent research system](https://www.anthropic.com/engineering/multi-agent-research-system)). A fixed role split cost about 55% more for no gain (Anthropic, "Unhobbling agent harnesses"). The official docs call agent teams experimental and token-heavy.
+Subagents are the default: one `augur:driver` per piece, so the lead never blocks on a writer run (owner, 2026-12-18, REQ-31). A driver is cheap: Sonnet reads little, the writer does the work. Agent teams cost more: each teammate rereads the context and they message each other. Anthropic measured multi-agent systems at "about 15x more tokens than chats" and found most coding tasks less parallel than research ([multi-agent research system](https://www.anthropic.com/engineering/multi-agent-research-system)). A fixed role split cost about 55% more for no gain (Anthropic, "Unhobbling agent harnesses"). The official docs call agent teams experimental and token-heavy.
 
-Use a team only when one of these holds, and say which:
-- **Independent pieces** that touch disjoint files.
-- **Parallel gain:** the pieces run long enough that running them at once saves real time.
-- **A fresh judge** that must not have seen the work.
+Use an agent team only when the workers must talk while they work (a shared contract, a hand-off), and say why. Independent pieces and a fresh judge need only subagents.
 
 Workers are generic: each owns one piece end to end, with no fixed role. Skill: `cohors:team`. A team that has one person's attention as its only reviewer is limited by that attention: run as many agents as you can properly review ([the orchestration tax](https://addyosmani.com/blog/orchestration-tax/)).
 

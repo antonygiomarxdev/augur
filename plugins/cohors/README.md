@@ -2,7 +2,7 @@
 
 <p align="center"><img src="../../assets/cohors.jpg" alt="The augur sends off three helpers, each carrying one wax tablet down its own path." width="100%"></p>
 
-Opt-in teams for Augur. One session is the default; cohors is for the work that really needs more.
+Agent teams for Augur. Subagents are the default (`augur:driver`); cohors is for workers that must talk while they work.
 
 ## When to use it
 

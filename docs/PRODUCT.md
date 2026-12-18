@@ -4,7 +4,7 @@ Status: Draft
 
 ## Summary
 
-Augur is an opinionated way to work with Claude Code, shipped as four Claude Code plugins. It serves one owner who gives work to Claude Code sessions. Opus refines a brief with the owner until the owner approves it. Then one session does the work, and a cheap writer model, driven through pi, writes the code. Teams are opt-in. A report is a claim until a command proves it, and whoever wrote the code does not review it. What must hold is enforced by a hook, not by a line of advice.
+Augur is an opinionated way to work with Claude Code, shipped as four Claude Code plugins. It serves one owner who gives work to Claude Code sessions. Opus refines a brief with the owner until the owner approves it. Then the lead delegates each piece to a Sonnet subagent that drives a cheap writer model through pi, and the writer writes the code. Agent teams only when workers must talk. A report is a claim until a command proves it, and whoever wrote the code does not review it. What must hold is enforced by a hook, not by a line of advice.
 
 Last change: 2026-12-18, rewritten for Augur after REQ-20 and REQ-21: one session by default, teams opt-in, four plugins; herdr and pi engine removed
 
@@ -88,7 +88,7 @@ The owner is the only user (D-8). The session and its teammates are sessions the
 | ID | Name | Description |
 |---|---|---|
 | UC-1 | Learn the way of working | An owner or a session reads the onboarding and guide and knows the flow, when a team pays, and what failed before. |
-| UC-2 | Agree a brief and do the work | Opus and the owner agree a brief; then one session drives pi to write the code, runs the brief's check and pastes its output. |
+| UC-2 | Agree a brief and do the work | Opus and the owner agree a brief; then the lead delegates each piece to a Sonnet subagent that drives pi to write the code; the lead reruns the brief's check and pastes its output. |
 | UC-3 | Get the rules in every session | A session receives the rules at start, resume, clear and compaction, and a reminder of the flow on each work prompt, without the owner pasting anything. |
 | UC-5 | Watch what every agent is doing | The owner sees each agent's task, current action, last words, history and alerts for stuck, looping or quiet, without asking the session. |
 | UC-6 | Open the monitor on any surface | The owner opens the monitor from the terminal or the desktop app on any OS, and learns plainly when it could not open. |

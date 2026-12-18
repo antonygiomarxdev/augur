@@ -7,14 +7,17 @@ description: Use from augur:work when the project's writer is opencode (.augur/c
 
 opencode has a headless mode, `opencode run`, that takes one message, edits the files and exits.
 
+The opencode-go models (the latest DeepSeek Flash) need the opencode-go provider configured in this opencode install. On 2026-12-18 a plain `opencode` install had only the free `opencode/*` models, even with `OPENCODE_API_KEY` set: `provider.no-route: Model unavailable: opencode-go/deepseek-v4.1-flash`. Until `opencode models | grep opencode-go` lists the model, use `augur:writer-pi`.
+
 ## One round
 
 From the repo root:
 
 ```
-opencode run --format json --auto --archived [-m <provider>/<model>] "$(cat <prompt file>)" > <round>.jsonl 2> <round>.err
+opencode run --format json --auto --archived [-m <provider>/<model>] "$(cat <prompt file>)" < /dev/null > <round>.jsonl 2> <round>.err
 ```
 
+- `< /dev/null` closes stdin, so the round never waits on input.
 - `--auto` approves the edits it needs without asking; without it a headless round can stop on a permission.
 - `--archived` keeps the run out of the owner's session list.
 - `-m` comes from `.augur/config.json` `"model"`; `opencode models` lists what is available. Without it opencode uses its own default.

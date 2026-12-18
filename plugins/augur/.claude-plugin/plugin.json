@@ -4,5 +4,5 @@
   "author": {
     "name": "Antony Giomar"
   },
-  "description": "Augur: how the owner works with Claude Code. Brief with the owner, one session works while pi writes, the check proves it, review scaled by risk; teams only when they pay. Injects the rules, recalls the flow on each work prompt, and asks for an Augur: line when a step fails or does not fit."
+  "description": "Augur: how the owner works with Claude Code. Brief with the owner, the lead delegates each piece to a Sonnet subagent that drives pi, the check proves it, review scaled by risk; agent teams only when workers must talk. Injects the rules, recalls the flow on each work prompt, and asks for an Augur: line when a step fails or does not fit."
 }

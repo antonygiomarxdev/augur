@@ -50,7 +50,7 @@ When a step fails or something does not fit, the session reports a line that sta
 
 **Merging.** You merge, unless `.puppeteering/config.json` in your project says `{ "merge": "auto" }`. See [Merge setting](GUIDE.md#merge-setting).
 
-**Teams are opt-in.** `cohors:team` is for independent pieces on disjoint files, real parallel gain, or a fresh judge. See [`GUIDE.md`](GUIDE.md#when-a-team-pays).
+**Subagents by default, a team only when needed.** The lead delegates each piece to an `augur:driver` subagent and stays free. `cohors:team` is for workers that must talk while they work. See [`GUIDE.md`](GUIDE.md#when-a-team-pays).
 
 Rules a new session breaks most often:
 
