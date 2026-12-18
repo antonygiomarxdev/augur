@@ -14,4 +14,4 @@ One word per thing. A check fails when an `Avoid` word appears in a document und
 | Owner | The person who agrees the brief with the session and reads what it did | customer |
 | Pile | The shared task list of an agent team: one task per independent piece, with its dependencies | backlog, queue |
 | Report | What a session or teammate says it did. A claim until a command proves it | status update |
-| Plugin | One of the four Claude Code plugins of Augur: augur, cohors, memoria, specula | extension |
+| Plugin | One of the three Claude Code plugins of Augur: augur, cohors, memoria | extension |

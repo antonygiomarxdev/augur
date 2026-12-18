@@ -24,12 +24,6 @@
       "description": "Lessons from each run, and blind probes of rule changes.",
       "source": "./plugins/memoria",
       "category": "productivity"
-    },
-    {
-      "name": "specula",
-      "description": "The lookout: an office in the browser and a band above the prompt.",
-      "source": "./plugins/specula",
-      "category": "productivity"
     }
   ]
 }

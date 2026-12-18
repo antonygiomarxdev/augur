@@ -78,7 +78,7 @@ On a private repository, rulesets and branch protection need a paid GitHub plan 
 /plugin install augur@augur
 ```
 
-The optional plugins are `cohors`, `memoria` and `specula`: `/plugin install cohors@augur`, and so on.
+The optional plugins are `cohors` and `memoria`: `/plugin install cohors@augur`, and so on.
 
 ## Turn it off
 

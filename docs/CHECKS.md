@@ -5,8 +5,6 @@ Every rule this project learned from a failure, enforced. A row with no command 
 | ID | Prevents | Command | Replay |
 |---|---|---|---|
 | CHK-1 | The session reminder breaks (RETRO-1, RETRO-2, RETRO-3; the idle redirect was removed with fixed roles, REQ-20) | `node --test plugins/augur/hooks/remind.test.js` | `plugins/augur/hooks/remind.test.js` is the replay |
-| CHK-2 | The monitor's versions drift apart (INV-1) | `npm --prefix office-app test` | `office-app/src/version.test.ts` fails when the versions differ |
-| CHK-3 | The monitor's hooks or manifest break | `claude plugin validate plugins/specula` | none recorded: no failure of this class yet |
 | CHK-4 | LESSONS.md passes 180 lines (D-21; old entries are archived before it would, D-22) | `node -e "process.exit(require('fs').readFileSync('LESSONS.md','utf8').split('\n').length-1>180?1:0)"` | run it on a copy padded past 180 lines: exit 1 |
 | CHK-5 | GUIDE.md passes 220 lines (D-21) | `node -e "process.exit(require('fs').readFileSync('GUIDE.md','utf8').split('\n').length-1>220?1:0)"` | run it on a copy padded past 220 lines: exit 1 |
 | CHK-6 | ONBOARDING.md passes 200 lines (D-21) | `node -e "process.exit(require('fs').readFileSync('ONBOARDING.md','utf8').split('\n').length-1>200?1:0)"` | run it on a copy padded past 200 lines: exit 1 |

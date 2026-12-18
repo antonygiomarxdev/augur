@@ -1,6 +1,6 @@
 ---
 name: augur-design
-description: Apply Augur's visual language (cream paper, charcoal line, clay, sage and sky; Fraunces and Inter) to anything this repo shows - an HTML page or artifact, a README section, a diagram, a plugin illustration prompt. Use in this repo whenever you make or restyle something visual for Augur. Not for office-app/, which keeps its pixel-art look.
+description: Apply Augur's visual language (cream paper, charcoal line, clay, sage and sky; Fraunces and Inter) to anything this repo shows - an HTML page or artifact, a README section, a diagram, a plugin illustration prompt. Use in this repo whenever you make or restyle something visual for Augur.
 ---
 
 # Augur design
