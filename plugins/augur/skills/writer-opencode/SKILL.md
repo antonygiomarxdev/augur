@@ -21,7 +21,7 @@ opencode run --format json --auto --archived [-m <provider>/<model>] "$(cat <pro
 
 ## Read the result
 
-- Each step ends with a `step_finish` event whose `part` holds `cost` and `tokens`; sum `cost` over them. A free model reports 0.
+- Each step ends with a `step_finish` event whose `part` holds `cost` and `tokens`; sum `cost` over them, for the run log line in `.augur/writer.md`. A free model reports 0.
 - Failed before writing: no `tool_use` event in `<round>.jsonl`, and `<round>.err` says why.
 
 ## Not installed

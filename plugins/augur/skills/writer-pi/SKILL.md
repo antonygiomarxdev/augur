@@ -24,7 +24,7 @@ One file per prompt. A long prompt that edits several files can hang: pi writes 
 ## Read the result
 
 - Judge by the file, not the exit code: pi often writes the file even when the process does not exit. Read the diff before you call a round failed.
-- Cost: `usage.cost.total` on the `message_end` events.
+- Cost: sum `usage.cost.total` on the `message_end` events, for the run log line in `.augur/writer.md`.
 - Failed before writing: `<round>.jsonl` holds only the `session` line, and `<round>.err` says why. `No API key found` or `No models available` means pi is not logged in: tell the owner to run `pi` and `/login`; it is not a code failure.
 
 ## Not installed

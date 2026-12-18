@@ -33,7 +33,7 @@ Augur does not pick the writer or the model. Each project keeps its choice in `.
 
 - `writer` names a writer skill without its `writer-` prefix. Augur ships `pi` and `opencode`. For another CLI, add a project skill `.claude/skills/writer-<name>/SKILL.md` that says how to run one round and read its cost; a project skill wins over Augur's of the same name.
 - `model` is optional; without it the writer uses its own default.
-- `.augur/writer.md` keeps one line per run that taught something: the writer, the model, the task, the rounds and cost, and the result. The session reads it before it picks.
+- `.augur/writer.md` is the run log: one line per writer run, with the spec, the writer and model, rounds, cost, time, review rounds, whether the writer asked instead of finishing, and the result. The session reads it before it picks; with Scriptorium the spec id joins it to `docs/metrics/rework.md`.
 
 With no writer set, the session sees which writers are installed, proposes one, and saves it after you say yes. With none working, it writes the code itself and says so.
 
