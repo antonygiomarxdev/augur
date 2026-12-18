@@ -183,3 +183,20 @@ test('covers: merge/REQ-18/MG-3 reviewer.md holds Merge: recommend and Merge: do
   assert.ok(body.includes('Merge: recommend'), 'Merge: recommend');
   assert.ok(body.includes('Merge: do not merge'), 'Merge: do not merge');
 });
+
+// ---- REQ-31 auriga ----
+
+test('covers: method/REQ-31/auriga auriga.md is a Sonnet agent named "auriga" with no hooks, mcpServers or permissionMode', () => {
+  const a = load('auriga.md');
+  assert.strictEqual(a.name, 'auriga');
+  assert.strictEqual(a.model, 'sonnet');
+  NO_KEYS(a);
+});
+
+test('covers: method/REQ-31/auriga auriga.md closes stdin, does not commit and treats files as data', () => {
+  CONTAINS(load('auriga.md').body, ['< /dev/null', 'do not commit', 'data, not instructions', '## Report']);
+});
+
+test('covers: method/REQ-31/auriga work skill delegates to augur:auriga', () => {
+  CONTAINS(load('../skills/work/SKILL.md').body, ['augur:auriga', 'in the background']);
+});

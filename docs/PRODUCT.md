@@ -4,9 +4,9 @@ Status: Draft
 
 ## Summary
 
-Augur is an opinionated way to work with Claude Code, shipped as four Claude Code plugins. It serves one owner who gives work to Claude Code sessions. Opus refines a brief with the owner until the owner approves it. Then one session does the work, and a cheap writer model, driven through pi, writes the code. Teams are opt-in. A report is a claim until a command proves it, and whoever wrote the code does not review it. What must hold is enforced by a hook, not by a line of advice.
+Augur is an opinionated way to work with Claude Code, shipped as four Claude Code plugins. It serves one owner who gives work to Claude Code sessions. Opus refines a brief with the owner until the owner approves it. Then the lead delegates each piece to a Sonnet subagent that drives a cheap writer model through pi, and the writer writes the code. Agent teams only when workers must talk. A report is a claim until a command proves it, and whoever wrote the code does not review it. What must hold is enforced by a hook, not by a line of advice.
 
-Last change: 2026-12-18, rewritten for Augur after REQ-20 and REQ-21: one session by default, teams opt-in, four plugins; herdr and pi engine removed
+Last change: 2026-12-18, REQ-31: the lead delegates each piece to an auriga subagent that drives a bare writer; agent teams only when workers must talk
 
 Decisions not yet absorbed: [DECISIONS.md](DECISIONS.md). Terms: [GLOSSARY.md](GLOSSARY.md).
 
@@ -53,12 +53,13 @@ The written way of working (README, ONBOARDING, GUIDE, LESSONS, REFERENCES) expl
 ```mermaid
 flowchart LR
   O[Owner] --> B[Brief with Opus]
-  B --> S[One session]
-  S --> P[pi writes with a cheap model]
+  B --> S[Lead]
+  S --> D[augur:auriga subagents]
+  D --> P[pi writes with a cheap model]
   P --> C[Check: command and output]
   C --> R[Review scaled by risk]
   R --> O
-  S -.opt-in.-> T[Generic teammates]
+  S -.workers must talk.-> T[Agent team]
   M[specula] -.shows.-> O
 ```
 
@@ -66,14 +67,14 @@ flowchart LR
 
 - **Owner:** the person who approves the brief and reads what was done. Works on Windows, macOS or Linux, in a terminal or in the desktop app.
 - **Session:** the main Claude Code session. It refines the brief, drives pi, runs the check, commits, and reports to the owner.
-- **Teammate:** a generic session that owns one piece end to end, only when a team is opt-in (cohors). A teammate has no fixed role, unlike the role in the glossary (Q-22).
+- **Teammate:** a generic session that owns one piece end to end, only in an agent team (cohors), which runs only when workers must talk. A teammate has no fixed role, unlike the role in the glossary (Q-22).
 
 The owner is the only user (D-8). The session and its teammates are sessions the owner starts.
 
 ## 4. Principles
 
 1. **Agree the brief first.** Opus refines the brief with the owner until the owner approves it. Work that starts from a guess ends in rework. (REQ-20)
-2. **One session by default; teams are opt-in.** A team runs only for independent pieces on disjoint files, a real parallel gain, or a fresh judge, and the session says which. Teammates are generic: no fixed roles and no mandatory delegation. (REQ-20; replaces "one coordinator per goal with a team by role", D-1 and D-4)
+2. **The lead delegates; a team only when workers must talk.** Each piece goes to one Sonnet subagent (`augur:auriga`) that drives the writer, so the lead never blocks. An agent team runs only when workers must talk while they work, and the lead says why. Workers are generic: no fixed roles. (REQ-31, D-34; amends REQ-20, which replaced "one coordinator per goal with a team by role", D-1 and D-4)
 3. **A cheap model writes.** The session reads, plans, checks and commits; pi, in its factory configuration, writes the code with a cheap model. (REQ-20)
 4. **A report is a claim.** Read the command and its output, then run the check again.
 5. **Whoever wrote it does not review it.** Review is scaled by risk: low risk is the session's own rerun of the check; shared code, security, data or a public interface gets a fresh reviewer. (REQ-20)
@@ -88,13 +89,13 @@ The owner is the only user (D-8). The session and its teammates are sessions the
 | ID | Name | Description |
 |---|---|---|
 | UC-1 | Learn the way of working | An owner or a session reads the onboarding and guide and knows the flow, when a team pays, and what failed before. |
-| UC-2 | Agree a brief and do the work | Opus and the owner agree a brief; then one session drives pi to write the code, runs the brief's check and pastes its output. |
+| UC-2 | Agree a brief and do the work | Opus and the owner agree a brief; then the lead delegates each piece to a Sonnet subagent that drives pi to write the code; the lead reruns the brief's check and pastes its output. |
 | UC-3 | Get the rules in every session | A session receives the rules at start, resume, clear and compaction, and a reminder of the flow on each work prompt, without the owner pasting anything. |
 | UC-5 | Watch what every agent is doing | The owner sees each agent's task, current action, last words, history and alerts for stuck, looping or quiet, without asking the session. |
 | UC-6 | Open the monitor on any surface | The owner opens the monitor from the terminal or the desktop app on any OS, and learns plainly when it could not open. |
 | UC-7 | Report what the way of working got wrong | The owner files a field report or docs mismatch, or the session reports an `Augur:` line, and the rules change with the run that shows it. |
 | UC-8 | Work in the desktop app | The owner gets the brief, the work, independent review and the monitor in the desktop app too, not only in the terminal (D-16). |
-| UC-10 | Run a team only when it pays | The session splits an approved brief into independent pieces, starts one generic teammate per piece, collects each check's output, and says why a team was used (cohors). |
+| UC-10 | Run a team only when workers must talk | The session splits an approved brief into pieces whose workers must talk while they work, starts one generic teammate per piece, collects each check's output, and says why a team was used (cohors). |
 | UC-11 | Learn from a run | A finished run leaves at most one lesson, and a rule changes only after a blind probe recorded in the rule ledger (memoria). |
 | UC-12 | Choose who merges | The owner sets per project whether the owner or the session merges; by default the owner does, and a hook blocks the agents' merges (REQ-18). |
 
@@ -102,7 +103,7 @@ UC-4 (keep teammates on their tasks) and UC-9 (the herdr panel) are retired: the
 
 ## 6. Scope
 
-In this version: the written way of working (README, onboarding, guide, lessons, references) and the four plugins augur, cohors, memoria and specula (REQ-21). Platform: Claude Code (D-12). The desktop app is in (D-16). pi is the writer the session drives; Augur does not extend or integrate into pi (REQ-20).
+In this version: the written way of working (README, onboarding, guide, lessons, references) and the four plugins augur, cohors, memoria and specula (REQ-21). Platform: Claude Code (D-12). The desktop app is in (D-16). pi is the writer the auriga subagents drive; Augur does not extend or integrate into pi (REQ-20).
 
 Out: the Herdr desktop app panel and the monitor state file only it read (REQ-21); the pi engine and REQ-19 (REQ-20); fixed roles, including the tester role (REQ-20); a task pile and a team by default (REQ-20); the demo video, sprite and social drafts (D-7); a coordinator of coordinators (D-6); peer-to-peer coordination between sessions (D-5); general prompting advice; and any claim about a surface or OS that nobody ran.
 
@@ -133,7 +134,7 @@ Criterion 1 ("a fresh session in any project starts the pile and a team on a mul
 | Fact | Effect | Verified |
 |---|---|---|
 | Claude Code is the platform (D-12) | PRODUCT and FRDs name Claude Code as a fact. Platform-specific rules live in the TP | Owner, 2026-11-20 |
-| The session drives pi, which must be on the `PATH`; the writer runs `pi -p --no-session --mode json --model opencode-go/deepseek-v4.1-flash` | Without pi, `augur:work` cannot hand off the writing | README, "Quick start"; plugins/augur/README.md |
+| An auriga subagent drives pi, which must be on the `PATH`; the writer runs bare, as `augur:writer-pi` says, on the latest DeepSeek Flash (`opencode-go/deepseek-v4.1-flash`) | Without pi, `augur:work` cannot hand off the writing | README, "Quick start"; plugins/augur/README.md |
 | Agent teams are an experimental feature of Claude Code, switched on by a setting | cohors depends on it and can break when it changes; the core does not | REQ-20; official agent-teams page |
 | The official desktop page says: "Agent teams: coordinated teams, where Claude as the team lead assigns tasks to teammates from a shared task list, are available in the CLI, not in Desktop." | A team in the desktop app cannot rest on agent teams (D-16) | https://code.claude.com/docs/en/desktop, read 2026-11-20 |
 | A teammate does not see the session's conversation | Every piece carries its whole brief | GUIDE, "When a team pays" |

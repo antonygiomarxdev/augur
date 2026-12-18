@@ -1,1 +1,1 @@
-{ "merge": "auto", "writer": "pi" }
+{ "merge": "auto", "writer": "pi", "model": "opencode-go/deepseek-v4.1-flash" }

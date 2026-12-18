@@ -2,7 +2,7 @@
 
 <p align="center"><img src="../../assets/augur.jpg" alt="A Roman augur on a hill raises a curved staff and traces a square in the sky; three birds cross inside it. A wax tablet lies at his feet and a small watchtower stands on a far hill." width="100%"></p>
 
-The core of Augur: an opinionated way to work with Claude Code. Agree a brief, let one session drive a cheap writer the project chose, check with a command, review by risk, learn from the run.
+The core of Augur: an opinionated way to work with Claude Code. Agree a brief, delegate each piece to a Sonnet subagent that drives a cheap writer the project chose, check with a command, review by risk, learn from the run.
 
 It injects the rules at session start, reminds the flow on each work prompt, and blocks merging unless you allow it.
 
@@ -17,7 +17,8 @@ It injects the rules at session start, reminds the flow on each work prompt, and
 | Name | Does |
 | --- | --- |
 | `augur:brief` | Refines a brief with the owner until the owner approves it |
-| `augur:work` | One session drives the project's writer, a headless coding CLI, which writes the code |
+| `augur:work` | The lead delegates each piece to `augur:auriga`, which drives the project's writer, a headless coding CLI that writes the code |
+| `augur:auriga` | A Sonnet subagent that drives the writer for one piece, runs the check and reports. Does not commit |
 | `augur:writer-pi`, `augur:writer-opencode` | How to run one round of pi or opencode headless, read its cost and tell when it failed |
 | `augur:reviewer` | A fresh review of a pushed head, never by the author. Returns PASS or FAIL, each finding citing a row or a failed gate |
 

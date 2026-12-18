@@ -11,8 +11,8 @@ The rules are **injected by the `augur` plugin** from `plugins/augur/RULES.md`. 
 |---|---|
 | `docs/` | The Scriptorium chain: `PRODUCT.md`, `DECISIONS.md`, `CHECKS.md`, `INVARIANTS.md`, `GLOSSARY.md`, `CROSS-CUTTING.md`, and one folder per slice with `specs/` |
 | `docs/requests/` | One request per change, with who asked and what they said |
-| `plugins/augur/` | The core: rules text, hooks, skills `brief` and `work`, agent `reviewer` |
-| `plugins/cohors/` | Opt-in teams: skill `team` |
+| `plugins/augur/` | The core: rules text, hooks, skills `brief` and `work`, agents `auriga` and `reviewer` |
+| `plugins/cohors/` | Agent teams, only when workers must talk: skill `team` |
 | `plugins/memoria/` | Lessons and probes: skills `reflect` and `probe`, agents `reflector` and `judge` |
 | `plugins/specula/` | The monitor: the office page and the band |
 | `office-app/` | Office source (Phaser + React). `plugins/specula/office/index.html` is generated: never edit it |
