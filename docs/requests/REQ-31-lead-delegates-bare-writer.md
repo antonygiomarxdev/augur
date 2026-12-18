@@ -36,6 +36,7 @@ REQ-20 made one session do the work and drive the writer itself, so every writer
 ## Files
 Short path: `plugins/augur/RULES.md`
 Short path: `plugins/augur/hooks/remind.js`
+Short path: `plugins/augur/hooks/remind.test.js`
 Short path: `plugins/augur/skills/work/SKILL.md`
 Short path: `plugins/augur/skills/writer-pi/SKILL.md`
 Short path: `plugins/augur/skills/writer-opencode/SKILL.md`

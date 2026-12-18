@@ -95,7 +95,7 @@ The owner is the only user (D-8). The session and its teammates are sessions the
 | UC-6 | Open the monitor on any surface | The owner opens the monitor from the terminal or the desktop app on any OS, and learns plainly when it could not open. |
 | UC-7 | Report what the way of working got wrong | The owner files a field report or docs mismatch, or the session reports an `Augur:` line, and the rules change with the run that shows it. |
 | UC-8 | Work in the desktop app | The owner gets the brief, the work, independent review and the monitor in the desktop app too, not only in the terminal (D-16). |
-| UC-10 | Run a team only when it pays | The session splits an approved brief into independent pieces, starts one generic teammate per piece, collects each check's output, and says why a team was used (cohors). |
+| UC-10 | Run a team only when workers must talk | The session splits an approved brief into pieces whose workers must talk while they work, starts one generic teammate per piece, collects each check's output, and says why a team was used (cohors). |
 | UC-11 | Learn from a run | A finished run leaves at most one lesson, and a rule changes only after a blind probe recorded in the rule ledger (memoria). |
 | UC-12 | Choose who merges | The owner sets per project whether the owner or the session merges; by default the owner does, and a hook blocks the agents' merges (REQ-18). |
 

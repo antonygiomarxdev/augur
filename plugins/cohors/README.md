@@ -6,10 +6,7 @@ Agent teams for Augur. Subagents are the default (`augur:auriga`); cohors is for
 
 ## When to use it
 
-Only when one of these holds, and the session says which:
-- independent pieces that touch disjoint files;
-- a real gain from running in parallel;
-- a fresh judge that must not have seen the work.
+Only when the workers must talk to each other while they work (a shared contract, a hand-off), and the lead says why. Independent pieces go to `augur:auriga` subagents, a fresh judge to `augur:reviewer`.
 
 Workers are generic: each owns one piece end to end, and drives its own rounds with the project's writer (`.augur/config.json`, see [augur](../augur)). There are no fixed roles.
 
