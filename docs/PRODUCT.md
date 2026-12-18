@@ -4,9 +4,9 @@ Status: Draft
 
 ## Summary
 
-Augur is an opinionated way to work with Claude Code, shipped as four Claude Code plugins. It serves one owner who gives work to Claude Code sessions. Opus refines a brief with the owner until the owner approves it. Then the lead delegates each piece to a Sonnet subagent that drives a cheap writer model through pi, and the writer writes the code. Agent teams only when workers must talk. A report is a claim until a command proves it, and whoever wrote the code does not review it. What must hold is enforced by a hook, not by a line of advice.
+Augur is an opinionated way to work with Claude Code, shipped as four Claude Code plugins. It serves one owner who gives work to Claude Code sessions. Opus refines a brief with the owner until the owner approves it. Then the lead delegates each piece to a Sonnet subagent that drives a cheap scriba model through pi, and the scriba writes the code. Agent teams only when milites must talk. A report is a claim until a command proves it, and whoever wrote the code does not review it. What must hold is enforced by a hook, not by a line of advice.
 
-Last change: 2026-12-18, REQ-31: the lead delegates each piece to an auriga subagent that drives a bare writer; agent teams only when workers must talk
+Last change: 2026-12-18, REQ-31: the lead delegates each piece to an auriga subagent that drives a bare scriba; agent teams only when milites must talk
 
 Decisions not yet absorbed: [DECISIONS.md](DECISIONS.md). Terms: [GLOSSARY.md](GLOSSARY.md).
 
@@ -24,7 +24,7 @@ Starting ten agents takes a minute; knowing that what they built is right takes 
 - A task dependency cleared when the blocking task completed, not when its PR merged, so two PRs were built on the wrong base (issue #10, 2026-11-19).
 - The owner cannot see what each agent is doing without asking the coordinator (memory note (paraphrase), monitor purpose, 2026-11-18).
 
-Most of these failures came from running a team on work that did not need one. The rules forced a task pile and fixed roles (builder, researcher, reviewer, tester) on every multi-step prompt (REQ-20, inventory of 2026-12-18). Outside evidence points the same way:
+Most of these failures came from running a team on work that did not need one. The rules forced a task pile and fixed roles (builder, researcher, censor, tester) on every multi-step prompt (REQ-20, inventory of 2026-12-18). Outside evidence points the same way:
 
 - Anthropic's "Unhobbling agent harnesses" advises against predefined specialist roles and mandatory delegation, at about 55% more cost (REQ-20).
 - The official Agent Teams docs call teams experimental and token-heavy, and best for independent work (REQ-20).
@@ -34,7 +34,7 @@ Counted from LESSONS.md, the git log and GitHub on 2026-11-20 (D-10):
 
 - 21 lessons in LESSONS.md (19 from main, 2 from another session), each a failure or a change a run forced.
 - 74 commits on 4 days (2026-11-05, 18, 19, 20), 6 merged pull requests, 4 issues (3 closed), one field report with 3 collisions in one run.
-- Runs that LESSONS counts: a pile of about 40 tasks with 3 builders and 1 reviewer; 15 tasks with 2 builders and 1 reviewer in 2 review rounds; 16 tasks on another project (issue #10); 7 pull requests at once; 9 fresh-session probes (3 + 3 + 3); one conversation with 143 wake-ups and 791 requests.
+- Runs that LESSONS counts: a pile of about 40 tasks with 3 builders and 1 censor; 15 tasks with 2 builders and 1 censor in 2 review rounds; 16 tasks on another project (issue #10); 7 pull requests at once; 9 fresh-session probes (3 + 3 + 3); one conversation with 143 wake-ups and 791 requests.
 - Not countable from the repo: the number of sessions and of runs that left no commit. The owner is the only source.
 
 These counts were not redone after 2026-11-20.
@@ -43,9 +43,9 @@ These counts were not redone after 2026-11-20.
 
 Augur is one product: a way of working, shipped as one Claude Code marketplace with four plugins, each under its own name (REQ-21). It runs on Claude Code (D-12).
 
-- **augur (the core).** Injects the rules at session start, reminds the flow on each work prompt in the main session, and blocks merging unless the owner allows it. Skills `brief` and `work`, agent `reviewer`.
+- **augur (the core).** Injects the rules at session start, reminds the flow on each work prompt in the main session, and blocks merging unless the owner allows it. Skills `brief` and `work`, agent `censor`.
 - **cohors (optional).** The skill `team`: generic teammates, one per independent piece, only when a team pays.
-- **memoria (optional).** The skills `reflect` and `probe`, the agents `reflector` and `judge`: at most one lesson per run, and a blind probe before a rule changes.
+- **memoria (optional).** The skills `reflect` and `probe`, the agents `annalis` and `iudex`: at most one lesson per run, and a blind probe before a rule changes.
 - **specula (optional).** The monitor: a band above the prompt and an office in the browser that show what every agent is doing, since when, and what is stuck.
 
 The written way of working (README, ONBOARDING, GUIDE, LESSONS, REFERENCES) explains why each rule exists.
@@ -59,7 +59,7 @@ flowchart LR
   P --> C[Check: command and output]
   C --> R[Review scaled by risk]
   R --> O
-  S -.workers must talk.-> T[Agent team]
+  S -.milites must talk.-> T[Agent team]
   M[specula] -.shows.-> O
 ```
 
@@ -67,17 +67,17 @@ flowchart LR
 
 - **Owner:** the person who approves the brief and reads what was done. Works on Windows, macOS or Linux, in a terminal or in the desktop app.
 - **Session:** the main Claude Code session. It refines the brief, drives pi, runs the check, commits, and reports to the owner.
-- **Teammate:** a generic session that owns one piece end to end, only in an agent team (cohors), which runs only when workers must talk. A teammate has no fixed role, unlike the role in the glossary (Q-22).
+- **Teammate:** a generic session that owns one piece end to end, only in an agent team (cohors), which runs only when milites must talk. A teammate has no fixed role, unlike the role in the glossary (Q-22).
 
 The owner is the only user (D-8). The session and its teammates are sessions the owner starts.
 
 ## 4. Principles
 
 1. **Agree the brief first.** Opus refines the brief with the owner until the owner approves it. Work that starts from a guess ends in rework. (REQ-20)
-2. **The lead delegates; a team only when workers must talk.** Each piece goes to one Sonnet subagent (`augur:auriga`) that drives the writer, so the lead never blocks. An agent team runs only when workers must talk while they work, and the lead says why. Workers are generic: no fixed roles. (REQ-31, D-34; amends REQ-20, which replaced "one coordinator per goal with a team by role", D-1 and D-4)
+2. **The lead delegates; a team only when milites must talk.** Each piece goes to one Sonnet subagent (`augur:auriga`) that drives the scriba, so the lead never blocks. An agent team runs only when milites must talk while they work, and the lead says why. Milites are generic: no fixed roles. (REQ-31, D-34; amends REQ-20, which replaced "one coordinator per goal with a team by role", D-1 and D-4)
 3. **A cheap model writes.** The session reads, plans, checks and commits; pi, in its factory configuration, writes the code with a cheap model. (REQ-20)
 4. **A report is a claim.** Read the command and its output, then run the check again.
-5. **Whoever wrote it does not review it.** Review is scaled by risk: low risk is the session's own rerun of the check; shared code, security, data or a public interface gets a fresh reviewer. (REQ-20)
+5. **Whoever wrote it does not review it.** Review is scaled by risk: low risk is the session's own rerun of the check; shared code, security, data or a public interface gets a fresh censor. (REQ-20)
 6. **What must hold is enforced.** A line in a document is advice; a hook the machine runs every time is a guarantee. Delete rules that are only preferences.
 7. **Evidence over assertion.** Every rule comes from a run or an official source, says which, and says what was not measured. A rule changes only after a blind probe.
 8. **Know without asking.** The owner can tell what any agent is doing and why without asking the session. Information comes before looks. (Owner, 2026-11-18; memory note (paraphrase): can I tell what an agent is doing and why, without asking the lead?)
@@ -95,7 +95,7 @@ The owner is the only user (D-8). The session and its teammates are sessions the
 | UC-6 | Open the monitor on any surface | The owner opens the monitor from the terminal or the desktop app on any OS, and learns plainly when it could not open. |
 | UC-7 | Report what the way of working got wrong | The owner files a field report or docs mismatch, or the session reports an `Augur:` line, and the rules change with the run that shows it. |
 | UC-8 | Work in the desktop app | The owner gets the brief, the work, independent review and the monitor in the desktop app too, not only in the terminal (D-16). |
-| UC-10 | Run a team only when workers must talk | The session splits an approved brief into pieces whose workers must talk while they work, starts one generic teammate per piece, collects each check's output, and says why a team was used (cohors). |
+| UC-10 | Run a team only when milites must talk | The session splits an approved brief into pieces whose milites must talk while they work, starts one generic teammate per piece, collects each check's output, and says why a team was used (cohors). |
 | UC-11 | Learn from a run | A finished run leaves at most one lesson, and a rule changes only after a blind probe recorded in the rule ledger (memoria). |
 | UC-12 | Choose who merges | The owner sets per project whether the owner or the session merges; by default the owner does, and a hook blocks the agents' merges (REQ-18). |
 
@@ -103,7 +103,7 @@ UC-4 (keep teammates on their tasks) and UC-9 (the herdr panel) are retired: the
 
 ## 6. Scope
 
-In this version: the written way of working (README, onboarding, guide, lessons, references) and the four plugins augur, cohors, memoria and specula (REQ-21). Platform: Claude Code (D-12). The desktop app is in (D-16). pi is the writer the auriga subagents drive; Augur does not extend or integrate into pi (REQ-20).
+In this version: the written way of working (README, onboarding, guide, lessons, references) and the four plugins augur, cohors, memoria and specula (REQ-21). Platform: Claude Code (D-12). The desktop app is in (D-16). pi is the scriba the auriga subagents drive; Augur does not extend or integrate into pi (REQ-20).
 
 Out: the Herdr desktop app panel and the monitor state file only it read (REQ-21); the pi engine and REQ-19 (REQ-20); fixed roles, including the tester role (REQ-20); a task pile and a team by default (REQ-20); the demo video, sprite and social drafts (D-7); a coordinator of coordinators (D-6); peer-to-peer coordination between sessions (D-5); general prompting advice; and any claim about a surface or OS that nobody ran.
 
@@ -111,8 +111,8 @@ Out: the Herdr desktop app panel and the monitor state file only it read (REQ-21
 
 | Slice | Folder | Covers | Use cases |
 |---|---|---|---|
-| method | `docs/method/` | The guide, onboarding, lessons, probes, the judge and the reflector | UC-1, UC-2, UC-7, UC-8, UC-11 |
-| roles | `docs/roles/` | The `reviewer` agent | UC-2 |
+| method | `docs/method/` | The guide, onboarding, lessons, probes, the iudex and the annalis | UC-1, UC-2, UC-7, UC-8, UC-11 |
+| roles | `docs/roles/` | The `censor` agent | UC-2 |
 | merge | `docs/merge/` | The merge setting, the merge-gate hook and its docs | UC-12 |
 | monitor | `docs/monitor/` | specula: the band and the office page | UC-5, UC-6 |
 | ops | `docs/ops/` | Releases, changesets, version checks and Scriptorium install | none |
@@ -134,7 +134,7 @@ Criterion 1 ("a fresh session in any project starts the pile and a team on a mul
 | Fact | Effect | Verified |
 |---|---|---|
 | Claude Code is the platform (D-12) | PRODUCT and FRDs name Claude Code as a fact. Platform-specific rules live in the TP | Owner, 2026-11-20 |
-| An auriga subagent drives pi, which must be on the `PATH`; the writer runs bare, as `augur:writer-pi` says, on the latest DeepSeek Flash (`opencode-go/deepseek-v4.1-flash`) | Without pi, `augur:work` cannot hand off the writing | README, "Quick start"; plugins/augur/README.md |
+| An auriga subagent drives pi, which must be on the `PATH`; the scriba runs bare, as `augur:scriba-pi` says, on the latest DeepSeek Flash (`opencode-go/deepseek-v4.1-flash`) | Without pi, `augur:work` cannot hand off the writing | README, "Quick start"; plugins/augur/README.md |
 | Agent teams are an experimental feature of Claude Code, switched on by a setting | cohors depends on it and can break when it changes; the core does not | REQ-20; official agent-teams page |
 | The official desktop page says: "Agent teams: coordinated teams, where Claude as the team lead assigns tasks to teammates from a shared task list, are available in the CLI, not in Desktop." | A team in the desktop app cannot rest on agent teams (D-16) | https://code.claude.com/docs/en/desktop, read 2026-11-20 |
 | A teammate does not see the session's conversation | Every piece carries its whole brief | GUIDE, "When a team pays" |

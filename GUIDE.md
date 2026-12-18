@@ -25,16 +25,16 @@ The rules a session reads live in [`plugins/augur/RULES.md`](plugins/augur/RULES
 | Step | Who | Skill |
 | --- | --- | --- |
 | 1. Brief | Opus and the owner, until the owner approves | `augur:brief` |
-| 2. Work | The lead delegates each piece to a Sonnet subagent that drives the project's writer, a headless coding CLI | `augur:work`, `augur:auriga`, then `augur:writer-<name>` |
+| 2. Work | The lead delegates each piece to a Sonnet subagent that drives the project's scriba, a headless coding CLI | `augur:work`, `augur:auriga`, then `augur:scriba-<name>` |
 | 3. Check | The session runs the brief's check and pastes its output | |
-| 4. Review | Scaled by risk | `augur:reviewer` |
+| 4. Review | Scaled by risk | `augur:censor` |
 | 5. Learn | Reflect on the run, probe a rule change | `memoria:reflect`, `memoria:probe` |
 
 **Brief.** A brief is one page: the goal in one line, what must be true and for whom, the files, the check that proves it, what is out of scope, and the few decisions for the owner, each with a recommendation. Work that starts from a guess ends in rework. A one-line fix, a question or a one-file read needs no brief.
 
-**Work.** The lead plans, reruns the check, reviews and commits. Each piece goes to one `augur:auriga` subagent, which drives the writer one round at a time, so the lead never blocks. The project picks the writer and the model in `.augur/config.json` (`"writer": "pi"` or `"opencode"`, or a project skill `writer-<name>`), and `.augur/writer.md` logs every run by spec. The writer gets one small spec, complete and short; a spec that does not fit one run is split, not padded in the prompt. Run the writer bare (no extensions, packages, skills or MCP servers), with stdin closed, as its skill says. A round with no output after 10 minutes is stuck: stop that one process by its PID and run it again. After 3 rounds that do not converge, the lead writes the code itself or brings it to the owner.
+**Work.** The lead plans, reruns the check, reviews and commits. Each piece goes to one `augur:auriga` subagent, which drives the scriba one round at a time, so the lead never blocks. The project picks the scriba and the model in `.augur/config.json` (`"scriba": "pi"` or `"opencode"`, or a project skill `scriba-<name>`), and `.augur/scriba.md` logs every run by spec. The scriba gets one small spec, complete and short; a spec that does not fit one run is split, not padded in the prompt. Run the scriba bare (no extensions, packages, skills or MCP servers), with stdin closed, as its skill says. A round with no output after 10 minutes is stuck: stop that one process by its PID and run it again. After 3 rounds that do not converge, the lead writes the code itself or brings it to the owner.
 
-**Check and review.** The check is a command with a pass or fail result. Low risk (one module, covered by tests): the session's own rerun is the review. Shared code, security, data, a public interface or a migration: a fresh reviewer that did not write the code.
+**Check and review.** The check is a command with a pass or fail result. Low risk (one module, covered by tests): the session's own rerun is the review. Shared code, security, data, a public interface or a migration: a fresh censor that did not write the code.
 
 **When something does not fit.** A failed step, a skill that does not match the task, two rules that disagree: the session says so in one line that starts with `Augur:`, and goes on the safe path. Those lines feed the lessons. When the cause is Augur itself, the session also drafts a field report for the Augur repo, with no project names, and publishes it once the owner says yes: Augur feedback travels as issues, not as messages between sessions.
 
@@ -55,7 +55,7 @@ Pick the skill by the step, and the shape by the work. This is this guide's own 
 | An approved brief or spec, code to write | `augur:work` |
 | A bug in behaviour that already has an FRD (Scriptorium) | `scriptorium:fix`, then `augur:work` |
 | CI, configuration, dependencies, a refactor (Scriptorium) | `scriptorium:ops`, then `augur:work` |
-| Code is ready and touches shared code, security, data or a public interface | `augur:reviewer`; with Scriptorium, `scriptorium:review` |
+| Code is ready and touches shared code, security, data or a public interface | `augur:censor`; with Scriptorium, `scriptorium:review` |
 | A run went wrong or a rule did not fit | `memoria:reflect` |
 | A rule should change | `memoria:probe`; the rule changes only on its RC-n row |
 | Something visual for Augur | `augur-design` (this repo only) |
@@ -64,25 +64,25 @@ Pick the skill by the step, and the shape by the work. This is this guide's own 
 
 | Question | Shape | Why |
 | --- | --- | --- |
-| Is it one piece of work? | **One `augur:auriga` subagent** drives the writer | The writer run stays out of the lead's context and the lead stays free for the owner. The default. |
-| Does a step need a reader that has not seen the work (review, probe judge)? | **One subagent** | A fresh context is the point; it reports and ends. |
+| Is it one piece of work? | **One `augur:auriga` subagent** drives the scriba | The scriba run stays out of the lead's context and the lead stays free for the owner. The default. |
+| Does a step need a reader that has not seen the work (review, probe iudex)? | **One subagent** | A fresh context is the point; it reports and ends. |
 | Is the answer spread over many files, and only the conclusion matters (a search, a map, a side question)? | **One subagent** | Its file dumps stay out of this session's context. |
 | Are there two or more pieces on disjoint files that do not wait on each other? | **Parallel `augur:auriga` subagents** | Each owns one piece end to end and reports. They do not talk to each other. |
-| Must those workers talk to each other while they work (a shared contract, a hand-off)? | **Agent team** in the terminal (`cohors:team`) | Only a team has a shared task list and messages. Most token-heavy shape. |
+| Must those milites talk to each other while they work (a shared contract, a hand-off)? | **Agent team** in the terminal (`cohors:team`) | Only a team has a shared task list and messages. Most token-heavy shape. |
 
 A subagent does not see this conversation: its prompt carries the goal, the files, the check and "report, do not commit". Whatever the shape, this session reruns one check before it commits, and says which shape it chose and why.
 
 ## When a team pays
 
-Subagents are the default: one `augur:auriga` per piece, so the lead never blocks on a writer run (owner, 2026-12-18, REQ-31). An auriga is cheap: Sonnet reads little, the writer does the work. Agent teams cost more: each teammate rereads the context and they message each other. Anthropic measured multi-agent systems at "about 15x more tokens than chats" and found most coding tasks less parallel than research ([multi-agent research system](https://www.anthropic.com/engineering/multi-agent-research-system)). A fixed role split cost about 55% more for no gain (Anthropic, "Unhobbling agent harnesses"). The official docs call agent teams experimental and token-heavy.
+Subagents are the default: one `augur:auriga` per piece, so the lead never blocks on a scriba run (owner, 2026-12-18, REQ-31). An auriga is cheap: Sonnet reads little, the scriba does the work. Agent teams cost more: each teammate rereads the context and they message each other. Anthropic measured multi-agent systems at "about 15x more tokens than chats" and found most coding tasks less parallel than research ([multi-agent research system](https://www.anthropic.com/engineering/multi-agent-research-system)). A fixed role split cost about 55% more for no gain (Anthropic, "Unhobbling agent harnesses"). The official docs call agent teams experimental and token-heavy.
 
-Use an agent team only when the workers must talk while they work (a shared contract, a hand-off), and say why. Independent pieces and a fresh judge need only subagents.
+Use an agent team only when the milites must talk while they work (a shared contract, a hand-off), and say why. Independent pieces and a fresh iudex need only subagents.
 
-Workers are generic: each owns one piece end to end, with no fixed role. Skill: `cohors:team`. A team that has one person's attention as its only reviewer is limited by that attention: run as many agents as you can properly review ([the orchestration tax](https://addyosmani.com/blog/orchestration-tax/)).
+Milites are generic: each owns one piece end to end, with no fixed role. Skill: `cohors:team`. A team that has one person's attention as its only censor is limited by that attention: run as many agents as you can properly review ([the orchestration tax](https://addyosmani.com/blog/orchestration-tax/)).
 
 If you run one, these held up:
-- A worker does not see the lead's conversation. Its brief carries the goal, its files, the check, what it must not touch, and "report, do not commit".
-- No two running pieces share a file. Fix each worker's files in its prompt.
+- A miles does not see the lead's conversation. Its brief carries the goal, its files, the check, what it must not touch, and "report, do not commit".
+- No two running pieces share a file. Fix each miles' files in its prompt.
 - One instruction per message, stated once, as the last line.
 - A teammate's message is never an approval.
 - Agent teams need `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1`, and the shared task list on newer models needs `CLAUDE_CODE_ENABLE_TODO_TOOLS=1` (see [`setup/settings.json`](setup/settings.json)). Check that `TaskList` answers before you rely on it.
@@ -91,7 +91,7 @@ If you run one, these held up:
 ## Verify, do not relay
 
 - A report is a claim. Read its commands and output, then run the check again.
-- Telling a worker to run the check is not the check. *Observed in another project* (mill, [lesson 13](https://github.com/antonygiomarxdev/mill/blob/main/LESSONS.md)): three agents whose briefs said "actually RUN these commands" reported "verified by inspection".
+- Telling a miles to run the check is not the check. *Observed in another project* (mill, [lesson 13](https://github.com/antonygiomarxdev/mill/blob/main/LESSONS.md)): three agents whose briefs said "actually RUN these commands" reported "verified by inspection".
 - Verify by running the behaviour, not by reading the shape of the result. *Observed in another project* (mill, [lesson 17](https://github.com/antonygiomarxdev/mill/blob/main/LESSONS.md)): tests asserted the configured `core.hooksPath` and never ran a hook, so every worktree ran no hooks while all tests passed. State the acceptance test as something observable: make a violating commit and assert it is rejected.
 - Give every piece of work a check that returns pass or fail, and ask for the command and its output as evidence. Define success before the work starts; see Osmani on [agentic verification](https://addyo.substack.com/p/agentic-verification).
 - A brief states only what was just run. Whoever writes it runs its start check, and names every file the change reaches.
@@ -103,16 +103,16 @@ If you run one, these held up:
 
 ## Review
 
-- A reviewer is a session that did not write the code. The [best practices](https://code.claude.com/docs/en/best-practices) say why: it is not swayed by the reasoning that produced the code.
-- Review against a spec, and say to skip style: a reviewer asked to find problems always finds something.
-- Ask reviewers to run things, not to read them, and to report what they did not check.
-- A reviewer holds the method; the rules come from the project. Examples a project may adopt into its own docs: backend (dependency direction, error paths, negative examples tested), frontend (UI rules, screenshot, UX states), hooks (exit codes, `stop_hook_active`, Windows and Linux), docs (claims opened and linked), security (the test stubs the dangerous call). No agent applies these by itself.
-- Keep the reviewer until its last report is in. Do not call the work ready before then.
+- A censor is a session that did not write the code. The [best practices](https://code.claude.com/docs/en/best-practices) say why: it is not swayed by the reasoning that produced the code.
+- Review against a spec, and say to skip style: a censor asked to find problems always finds something.
+- Ask censores to run things, not to read them, and to report what they did not check.
+- A censor holds the method; the rules come from the project. Examples a project may adopt into its own docs: backend (dependency direction, error paths, negative examples tested), frontend (UI rules, screenshot, UX states), hooks (exit codes, `stop_hook_active`, Windows and Linux), docs (claims opened and linked), security (the test stubs the dangerous call). No agent applies these by itself.
+- Keep the censor until its last report is in. Do not call the work ready before then.
 - Read the decisions an agent made, not only its summary. Accepting output because it looks right is what Osmani calls [cognitive surrender](https://addyosmani.com/blog/cognitive-surrender/).
 
 ## Put what must hold in a hook
 
-`CLAUDE.md` is context, and `command` and `http` hooks are deterministic. If you keep adding emphasis to a line and it is still missed, make it a hook. Delete hooks that are only preferences. *Observed in another project* (mill, [lesson 10](https://github.com/antonygiomarxdev/mill/blob/main/LESSONS.md)): a skill said "you MUST spawn reviewer" and "coverage must be ≥90%"; the reviewer was never spawned and 85.5% coverage went on. A script that exits non-zero stops the work; a MUST in markdown does not.
+`CLAUDE.md` is context, and `command` and `http` hooks are deterministic. If you keep adding emphasis to a line and it is still missed, make it a hook. Delete hooks that are only preferences. *Observed in another project* (mill, [lesson 10](https://github.com/antonygiomarxdev/mill/blob/main/LESSONS.md)): a skill said "you MUST spawn censor" and "coverage must be ≥90%"; the censor was never spawned and 85.5% coverage went on. A script that exits non-zero stops the work; a MUST in markdown does not.
 
 | Hook | Use |
 | --- | --- |
@@ -128,16 +128,16 @@ Exit code 2 blocks and sends stderr back. Keep `CLAUDE.md` short, under 200 line
 
 [`LESSONS.md`](LESSONS.md) holds what failed in real runs. Each lesson has five fields and a status. After a goal's pull request is merged or closed, or after an `Augur:` line, `memoria:reflect` writes at most one lesson with `Status: observed`.
 
-A lesson becomes a rule, a `RULES.md` line or a hook only with `Status: adopted`, and only on an RC-n row of [the rule ledger](docs/retro/rule-ledger.md) whose verdict is not `confounded`. `memoria:probe` produces that row: the same task runs with the current rules and with the change, at least 2 runs a side, judged blind by `memoria:judge`. Every change to a rule adds an RC-n row: `confounded` when more than one rule changed or one run is all there is.
+A lesson becomes a rule, a `RULES.md` line or a hook only with `Status: adopted`, and only on an RC-n row of [the rule ledger](docs/retro/rule-ledger.md) whose verdict is not `confounded`. `memoria:probe` produces that row: the same task runs with the current rules and with the change, at least 2 runs a side, judged blind by `memoria:iudex`. Every change to a rule adds an RC-n row: `confounded` when more than one rule changed or one run is all there is.
 
 ## With Scriptorium
 
-Augur does not decide what to build. [Scriptorium](https://github.com/antonygiomarxdev/scriptorium) does: a checked chain of documents from the product down to small approved specs. A small spec is a ready brief: rows quoted from its parent, at most 3 files, one done command. Hand pi the spec path, not a retelling. A worker that needs a file outside the spec stops and asks; fix the spec, not the report. *Observed* ([issue #11](https://github.com/antonygiomarxdev/augur/issues/11)): briefs that retold the decision made workers optimise for the brief, and one touched six files where the spec named three. Run the final gates on every system CI covers.
+Augur does not decide what to build. [Scriptorium](https://github.com/antonygiomarxdev/scriptorium) does: a checked chain of documents from the product down to small approved specs. A small spec is a ready brief: rows quoted from its parent, at most 3 files, one done command. Hand pi the spec path, not a retelling. A miles that needs a file outside the spec stops and asks; fix the spec, not the report. *Observed* ([issue #11](https://github.com/antonygiomarxdev/augur/issues/11)): briefs that retold the decision made milites optimise for the brief, and one touched six files where the spec named three. Run the final gates on every system CI covers.
 
 ## Cost
 
-- The writer writes the code; its writer skill says where its cost is. Report it with the check's output.
-- Use Sonnet for any worker the session starts: the [costs page](https://code.claude.com/docs/en/costs) says "It balances capability and cost for coordination tasks." For simple subagent tasks it says to specify `model: haiku`. Opus stays with the owner on the brief.
+- The scriba writes the code; its scriba skill says where its cost is. Report it with the check's output.
+- Use Sonnet for any miles the session starts: the [costs page](https://code.claude.com/docs/en/costs) says "It balances capability and cost for coordination tasks." For simple subagent tasks it says to specify `model: haiku`. Opus stays with the owner on the brief.
 - Keep state in files and an issue tracker, and start a new session at a natural stop: `/clear` costs nothing. A session's context outweighs its duplicates.
 - Wait on several CI runs with one watcher, not one each.
 - If a reviewed pull request falls behind, merge the base into it rather than rebasing, when your merge check keeps a review across merge commits. Then only CI runs again.
@@ -148,7 +148,7 @@ Augur does not decide what to build. [Scriptorium](https://github.com/antonygiom
 
 - Subagents and teammates start in the session's permission mode, including `bypassPermissions`. Pre-approve the common operations instead.
 - A teammate's message is never your approval, and a teammate that was denied something cannot relay it.
-- A rule that stops workers must hold in every directory they work in. Test it from a sibling worktree: `${CLAUDE_PROJECT_DIR}` stays at the project root while the hook's `cwd` follows the worktree.
+- A rule that stops milites must hold in every directory they work in. Test it from a sibling worktree: `${CLAUDE_PROJECT_DIR}` stays at the project root while the hook's `cwd` follows the worktree.
 - Never kill a process by name. Kill only the PIDs you started.
 - Anything that changes production waits for a person's yes, for that step.
 
@@ -160,4 +160,4 @@ Before telling anyone where things stand, list the agents and read the last comm
 
 - The measured gain of Augur's rules is thin: the probes in [the rule ledger](docs/retro/rule-ledger.md) say what has and has not been run.
 - Agent teams: `/resume` and `/rewind` do not restore in-process teammates; one team per session; no nested teams; task status can lag, so check whether stuck work is really done; split panes need tmux or iTerm2.
-- Keep a status file a restarted session can read, with each worker's files and piece.
+- Keep a status file a restarted session can read, with each miles' files and piece.

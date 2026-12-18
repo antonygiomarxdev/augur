@@ -15,7 +15,7 @@
     },
     {
       "name": "cohors",
-      "description": "Agent teams of generic workers, only when workers must talk.",
+      "description": "Agent teams of generic milites, only when milites must talk.",
       "source": "./plugins/cohors",
       "category": "productivity"
     },
