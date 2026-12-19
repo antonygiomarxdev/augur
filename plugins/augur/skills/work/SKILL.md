@@ -44,7 +44,7 @@ Augur does not choose the scriba: the project does. Augur ships scriba skills fo
 7. **Review by risk.**
    - Low risk (one module, covered by tests): your own rerun of the check is the review.
    - Shared code, security, data, a public interface or a migration: spawn `augur:censor`, who did not write the code.
-8. **Log the run:** one line in `.augur/scriba.md` for every scriba run the aurigae report, in the format above. Aurigae never write `.augur/`. With Scriptorium, when `asked` is yes or the result failed, also write one R-n row in `docs/metrics/rework.md`: change = the spec id, and the cause from its list.
+8. **Log the run:** one line in `.augur/scriba.md` for every scriba run the aurigae report, in the format above. Aurigae never write `.augur/`. With Scriptorium, when `asked` is yes or the result failed, also run `/scriptorium:feedback` (Scriptorium 0.17.0 and later): it writes the R-n row in `docs/metrics/rework.md` (change = the spec id, and the cause from its list) and, only when the gap is in Scriptorium itself, drafts an issue the owner approves before it is published. With an older Scriptorium, write the row by hand.
 9. **Commit** one commit per verified piece. Merge only as `.augur/config.json` allows.
 
 ## Report to the owner
