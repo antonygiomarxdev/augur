@@ -1,5 +1,15 @@
 # puppet-teams
 
+## 2.2.0
+
+### Minor Changes
+
+- 9fc1079: A PostToolUseFailure hook reminds the lead to report an unexpected failed Bash command with an "Augur:" line (issue 48, REQ-37).
+
+### Patch Changes
+
+- 649dd43: The auriga treats a hook refusal as a stop and reports it (issue 26, REQ-38).
+
 ## 2.1.1
 
 ### Patch Changes
