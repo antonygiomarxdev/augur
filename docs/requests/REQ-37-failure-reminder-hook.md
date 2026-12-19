@@ -10,7 +10,7 @@ Last change: 2026-12-19, accepted by the owner
 Public field report, issue 48. The owner approved the scope on 2026-12-19.
 
 ## What they said
-> "Aprobado" (scope: Bash with a non-zero exit only; main session only; the text says "if the failure was not expected"; a probe measures it.)
+> "Aprobado" (scope: Bash with a non-zero exit only; main session only; the text says "if the failure was not expected".) The owner then chose no probe (2026-12-19): the lead is Claude, so a probe would cost Claude sessions, and the reminder is one line and easy to remove. Adopted on a real-event check; remove it if it proves noisy.)
 
 ## The problem behind it
 A CI job and a scriba round failed and the lead did not record them until the owner asked.
@@ -22,7 +22,7 @@ A CI job and a scriba round failed and the lead did not record them until the ow
 - The hook never fails a command: any error exits 0 with no output.
 
 ## Check
-`node --test plugins/augur/hooks/*.test.js plugins/augur/agents/*.test.js` prints `fail 0`; `check.ts status` passes. Adoption into the plugin release waits for the probe (RC-6).
+`node --test plugins/augur/hooks/*.test.js plugins/augur/agents/*.test.js` prints `fail 0`; `check.ts status` passes. One headless `claude -p` session with the hook loaded printed the reminder after `exit 3`; the main-session event has no `agent_id`.
 
 ## Out of scope
 Detecting a scriba round that wrote nothing. Changing RULES.md.
