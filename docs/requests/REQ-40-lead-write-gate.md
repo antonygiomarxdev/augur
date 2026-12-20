@@ -35,3 +35,5 @@ Short path: `plugins/augur/hooks/write-gate.js`
 Short path: `plugins/augur/hooks/write-gate.test.js`
 Short path: `plugins/augur/hooks/hooks.json`
 Short path: `docs/requests/REQ-40-lead-write-gate.md`
+Short path: `docs/retro/rule-ledger.md`
+Short path: `.changeset/lead-write-gate.md`
