@@ -122,7 +122,11 @@ Set by the owner on 2026-11-20 (D-9). Criteria 2 to 4 still hold:
 3. No task is built twice in a run. Measured per run from the task files and the branches.
 4. The owner knows what each agent is doing without asking the session. Not met today: no monitor ships (REQ-34). Judged by the owner on a real run when one returns.
 
-Criterion 1 ("a fresh session in any project starts the pile and a team on a multi-step prompt, in 3 of 3 probes") is overturned by REQ-20: a team is no longer the default. Its replacement is Q-20.
+Criterion 1 ("a fresh session in any project starts the pile and a team on a multi-step prompt, in 3 of 3 probes") is overturned by REQ-20: a team is no longer the default.
+
+1. A fresh session in any project starts no team by default on a multi-step prompt. Measured on 2026-12-20 (REQ-39): 3 of 3 headless sessions, and 3 of 3 more in a first batch, started no team. Met.
+
+Finding, not a criterion: the same sessions asked for no brief and wrote the files themselves, with no scriba. The rules are in the context, and they are not followed. See REQ-39.
 
 ## 9. Constraints and facts
 
@@ -141,6 +145,6 @@ Criterion 1 ("a fresh session in any project starts the pile and a team on a mul
 
 The owner answered Q-1 to Q-19 on 2026-11-20 (D-6 to D-24). REQ-20 and REQ-21 open these:
 
-- **Q-20.** What replaces success criterion 1? Recommendation: "a fresh session in any project asks for a brief before multi-step work, and starts no team by default, in 3 of 3 probes".
+- **Q-20.** Answered 2026-12-20 (D-37): "a fresh session in any project starts no team by default, in 3 of 3 probes". Asking for a brief first is not a criterion yet.
 - **Q-21.** Which slice holds UC-3 (rules and reminder) and UC-10 (cohors)? Recommendation: a new slice `core` for UC-3 and a new slice `cohors` for UC-10, created when their first request is accepted.
 - **Q-22.** D-1, D-4, D-25, D-26, D-27, D-31 and D-33 rest on fixed roles, a coordinator that delegates, or herdr; the glossary still defines Coordinator, Teammate (with a role), Pile and Add-on for the old product. Recommendation: mark those decisions superseded by REQ-20 and REQ-21, and redefine Teammate as a generic session with no role.
