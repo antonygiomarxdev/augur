@@ -1,5 +1,11 @@
 # puppet-teams
 
+## 2.5.0
+
+### Minor Changes
+
+- 3290ff4: New skill `augur:agents`: lists the session's agents with their task, age, status and the state of their PR, marks only those whose work is finished, and retires an agent only after the owner says yes (REQ-44).
+
 ## 2.4.0
 
 ### Minor Changes
