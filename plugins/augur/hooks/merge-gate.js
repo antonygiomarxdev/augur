@@ -196,6 +196,10 @@ const FLOW_PR_MAIN_REASON = 'This PR targets main: in gitflow only the owner mer
 const FLOW_BASE_REASON = 'The PR base branch could not be read, so this hook cannot tell whether it targets main: in gitflow the owner merges. '
   + 'Give the owner the review and a merge recommendation (Merge: recommend or Merge: do not merge), and wait.';
 
+// REQ-43: one command may merge one PR; batch merges hide a main-bound PR behind a develop-bound one.
+const FLOW_MULTI_REASON = 'This command merges more than one PR, and in gitflow this hook checks one PR at a time: '
+  + 'one command may merge one PR, run the merges one at a time.';
+
 // null to allow, { reason } to deny.
 function decide(input, setting, lookup, flow) {
   if (!input || typeof input !== 'object') return null;
@@ -209,6 +213,11 @@ function decide(input, setting, lookup, flow) {
       descriptor = mcpDescriptor(input);
       if (!descriptor.number || !descriptor.repo) return { reason: FLOW_BASE_REASON };
     } else if (tool === 'Bash' && mergesPr(command)) {
+      const list = wordList(command);
+      let count = 0;
+      for (let i = 0; i + 1 < list.length; i += 1) if (list[i] === 'pr' && list[i + 1] === 'merge') count += 1;
+      count += (command.match(/pulls\/\d+\/merge/gi) || []).length;
+      if (count > 1) return { reason: FLOW_MULTI_REASON };
       descriptor = bashDescriptor(command);
       if (!descriptor) return { reason: FLOW_BASE_REASON };
     } else {

@@ -18,7 +18,7 @@ Installers read `main`. Today that is whatever was merged last. The owner wants 
 
 ## Must be true
 - A `develop` branch exists. Feature, fix and docs branches start from it and their PRs target it. The GitHub default branch stays `main`.
-- With `"flow": "gitflow"` and `"merge": "auto"`, `merge-gate` allows merging a PR whose base is not `main` or `master`, and denies a merge into `main`, a merge it cannot read the base of (no PR number, another repo, an unreadable lookup), and a push to `main`; the PR is found from `gh pr merge N`, from the API form `pulls/N/merge`, and from the input of the MCP merge tools. With `"flow"` missing or `"trunk"` it behaves as before. It reads `flow` where it reads `merge`.
+- With `"flow": "gitflow"` and `"merge": "auto"`, `merge-gate` allows merging a PR whose base is not `main` or `master`, and denies a merge into `main`, a merge it cannot read the base of (no PR number, another repo, an unreadable lookup), and a push to `main`; the PR is found from `gh pr merge N`, from the API form `pulls/N/merge`, and from the input of the MCP merge tools; a command with more than one merge is denied, because the hook judges one PR. With `"flow"` missing or `"trunk"` it behaves as before. It reads `flow` where it reads `merge`.
 - `release.yml` runs on pushes to `develop` and `main`. On `develop` it opens the "Version Packages" PR against `develop` and never publishes. On `main` it publishes the tag and the GitHub release and never opens a version PR: when changesets are pending on `main` it publishes nothing and prints a warning. `.changeset/config.json` has `baseBranch` `develop`.
 - This repo's `.augur/config.json` has `"flow": "gitflow"`.
 - A hotfix is documented in `GUIDE.md`: branch from `main`, PR to `main`, then bring it back to `develop`.
@@ -41,3 +41,5 @@ Short path: `.changeset/config.json`
 Short path: `.augur/config.json`
 Short path: `GUIDE.md`
 Short path: `.changeset/git-flow.md`
+Short path: `.changeset/git-flow-gate-fix.md`
+Short path: `.changeset/git-flow-one-merge.md`

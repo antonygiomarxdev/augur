@@ -570,3 +570,52 @@ test('covers: merge/REQ-43 the hook denies an MCP merge with no number under git
   assert.strictEqual(out.permissionDecision, 'deny');
   assert.match(out.permissionDecisionReason, /could not be read/i);
 });
+
+test('covers: merge/REQ-43 gitflow with auto denies two gh pr merge calls in one command without lookup', () => {
+  const { decide } = gate();
+  const calls = [];
+  const lookup = (d) => { calls.push(d); return d.number === '7' ? 'main' : 'develop'; };
+  const d = decide(shellCall('gh pr merge 5 && gh pr merge 7'), 'auto', lookup, 'gitflow');
+  assert.ok(d && typeof d.reason === 'string', 'denied');
+  assert.match(d.reason, /one at a time/i);
+  assert.strictEqual(calls.length, 0, 'lookup is never called');
+});
+
+test('covers: merge/REQ-43 gitflow with auto denies two gh api merge calls in one command without lookup', () => {
+  const { decide } = gate();
+  const calls = [];
+  const lookup = (d) => { calls.push(d); return d.number === '7' ? 'main' : 'develop'; };
+  const d = decide(shellCall('gh api repos/o/r/pulls/5/merge -X PUT && gh api repos/o/r/pulls/7/merge -X PUT'), 'auto', lookup, 'gitflow');
+  assert.ok(d && typeof d.reason === 'string', 'denied');
+  assert.strictEqual(calls.length, 0, 'lookup is never called');
+});
+
+test('covers: merge/REQ-43 gitflow with auto denies mixed gh pr merge and gh api merge in one command without lookup', () => {
+  const { decide } = gate();
+  const calls = [];
+  const lookup = (d) => { calls.push(d); return d.number === '7' ? 'main' : 'develop'; };
+  const d = decide(shellCall('gh pr merge 5 && gh api repos/o/r/pulls/7/merge -X PUT'), 'auto', lookup, 'gitflow');
+  assert.ok(d && typeof d.reason === 'string', 'denied');
+  assert.strictEqual(calls.length, 0, 'lookup is never called');
+});
+
+test('covers: merge/REQ-43 gitflow with auto still allows a single gh pr merge to develop', () => {
+  const { decide } = gate();
+  const calls = [];
+  const lookup = (d) => { calls.push(d); return 'develop'; };
+  assert.strictEqual(decide(shellCall('gh pr merge 5'), 'auto', lookup, 'gitflow'), null);
+  assert.deepStrictEqual(calls, [{ number: '5', repo: null, selector: null }]);
+});
+
+test('covers: merge/REQ-43 gitflow with auto checks a gh pr merge after another command', () => {
+  const { decide } = gate();
+  const calls = [];
+  const byNumber = (d) => { calls.push(d); return d.number === '7' ? 'main' : 'develop'; };
+  const denied = decide(shellCall('echo x && gh pr merge 7'), 'auto', byNumber, 'gitflow');
+  assert.ok(denied && typeof denied.reason === 'string', 'denied when lookup returns main by number');
+  assert.deepStrictEqual(calls, [{ number: '7', repo: null, selector: null }]);
+  const calls2 = [];
+  const develop = (d) => { calls2.push(d); return 'develop'; };
+  assert.strictEqual(decide(shellCall('echo x && gh pr merge 7'), 'auto', develop, 'gitflow'), null, 'allowed when lookup returns develop');
+  assert.deepStrictEqual(calls2, [{ number: '7', repo: null, selector: null }]);
+});
