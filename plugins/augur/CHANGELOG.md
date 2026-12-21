@@ -1,5 +1,16 @@
 # puppet-teams
 
+## 2.4.0
+
+### Minor Changes
+
+- eacfd9b: With `"flow": "gitflow"` in `.augur/config.json`, `merge-gate` allows merging a PR whose base is not main and denies a merge into main, a merge whose base it cannot read, and a push to main; trunk stays the default (REQ-43).
+
+### Patch Changes
+
+- c720bfd: In gitflow, `merge-gate` reads the PR from the API form `pulls/N/merge`, from `--repo`, and from the MCP merge tools before it allows a merge; the release workflow no longer opens a version PR on `main` when changesets are pending (REQ-43).
+- f2976fa: In gitflow, `merge-gate` denies a command that merges more than one PR, so a chained merge cannot hide a merge into main (REQ-43).
+
 ## 2.3.0
 
 ### Minor Changes
