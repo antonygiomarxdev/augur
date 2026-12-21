@@ -39,7 +39,17 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - uses: changesets/action@v2
+      # Changesets still pending on main would make the action open a version PR here and publish nothing.
+      - id: pending
+        run: |
+          if ls .changeset/*.md 2>/dev/null | grep -v README.md | grep -q .; then
+            echo "::warning::Changesets are pending on main, so nothing is published. Merge the Version Packages PR into develop first, then release."
+            echo "pending=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "pending=false" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.pending.outputs.pending == 'false'
+        uses: changesets/action@v2
         with:
           publish-script: npx changeset git-tag
           create-github-releases: true

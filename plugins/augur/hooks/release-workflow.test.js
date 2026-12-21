@@ -59,3 +59,49 @@ test('covers: ops/REQ-11/D-32 no npm publish and no NPM_TOKEN', () => {
   assert.ok(!/npm publish/.test(t), 'no npm publish');
   assert.ok(!/NPM_TOKEN/.test(t), 'no NPM_TOKEN');
 });
+
+const splitJobs = () => {
+  const lines = yml().split('\n');
+  const versionAt = lines.findIndex((l) => l === '  version:');
+  const publishAt = lines.findIndex((l) => l === '  publish:');
+  assert.ok(versionAt >= 0, 'version job marker "  version:" exists');
+  assert.ok(publishAt >= 0, 'publish job marker "  publish:" exists');
+  assert.ok(versionAt < publishAt, 'version job comes before publish job');
+  return {
+    version: lines.slice(versionAt, publishAt).join('\n'),
+    publish: lines.slice(publishAt).join('\n'),
+  };
+};
+
+test('covers: ops/REQ-43 version job targets develop and only runs version-script', () => {
+  const { version } = splitJobs();
+  assert.ok(version.includes("if: github.ref == 'refs/heads/develop'"), 'version job guarded to develop');
+  assert.ok(version.includes('version-script:'), 'version job has version-script');
+  assert.ok(!version.includes('publish-script'), 'version job has no publish-script');
+});
+
+test('covers: ops/REQ-43 publish job targets main and only runs publish-script', () => {
+  const { publish } = splitJobs();
+  assert.ok(publish.includes("if: github.ref == 'refs/heads/main'"), 'publish job guarded to main');
+  assert.ok(publish.includes('publish-script:'), 'publish job has publish-script');
+  assert.ok(!publish.includes('version-script'), 'publish job has no version-script');
+});
+
+test('covers: ops/REQ-43 publish job guards changesets/action with pending step', () => {
+  const { publish } = splitJobs();
+  const lines = publish.split('\n');
+  const pendingAt = lines.findIndex((l) => l.trim() === '- id: pending');
+  const actionAt = lines.findIndex((l) => l.trim() === 'uses: changesets/action@v2');
+  assert.ok(pendingAt >= 0, 'pending step exists');
+  assert.ok(actionAt >= 0, 'changesets/action@v2 step exists');
+  assert.ok(pendingAt < actionAt, 'pending step comes before changesets/action@v2');
+  const before = lines[actionAt - 1] && lines[actionAt - 1].trim();
+  assert.strictEqual(before, "- if: steps.pending.outputs.pending == 'false'", 'action step is gated on pending == false');
+});
+
+test('covers: ops/REQ-43 changesets baseBranch is develop', () => {
+  const configFile = path.resolve(__dirname, '..', '..', '..', '.changeset', 'config.json');
+  assert.ok(fs.existsSync(configFile), configFile + ' exists');
+  const config = JSON.parse(fs.readFileSync(configFile, 'utf8'));
+  assert.strictEqual(config.baseBranch, 'develop');
+});

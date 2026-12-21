@@ -49,7 +49,7 @@ The flow is set per project in `.augur/config.json`: `"flow": "trunk"` (the defa
 
 - **trunk:** one long branch, `main`. A short branch per change, a pull request into `main`, a merge. What is merged can be released.
 - **gitflow:** `develop` takes the daily work and `main` moves only when the owner merges a release. Branches for a feature, a fix or a doc start from `develop` and their pull requests target it. With `"merge": "auto"` the session merges into `develop`; `merge-gate` denies a merge into `main`, a merge whose base it cannot read, and a push to `main`. The owner merges the release pull request from `develop` to `main`, and that merge publishes the tag and the release. Keep the GitHub default branch at `main`, so an install reads what the owner published.
-- **A hotfix:** a branch from `main`, a pull request to `main`, then bring `main` back into `develop`. Nothing does the back-merge for you: if you forget it, the next release undoes the fix.
+- **A hotfix:** a branch from `main`, a pull request to `main`, then bring `main` back into `develop`. Run `npm run release:version` on the hotfix branch so the version is bumped and no changeset is left: changesets pending on `main` stop the publish and only print a warning. Nothing does the back-merge for you: if you forget it, the next release undoes the fix.
 
 Augur itself runs gitflow ([REQ-43](docs/requests/REQ-43-git-flow.md)).
 

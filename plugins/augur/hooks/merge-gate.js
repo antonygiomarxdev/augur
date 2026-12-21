@@ -99,21 +99,91 @@ function mergesPr(command) {
   return w.has('merge') && (w.has('gh') || w.has('pulls'));
 }
 
-// REQ-43: the PR number in a merge command, for the base branch lookup. The url form splits on '/', so it is covered.
-function prNumber(command) {
-  const list = wordList(command);
-  const at = list.indexOf('merge');
-  if (at === -1) return null;
-  for (let i = at + 1; i < list.length; i += 1) {
-    if (/^\d+$/.test(list[i])) return list[i];
+// Raw tokens with quotes grouped and stripped, so a quoted value is one token.
+function rawTokens(command) {
+  const out = [];
+  let cur = '';
+  let q = null;
+  for (const ch of command) {
+    if (q) {
+      if (ch === q) q = null;
+      else cur += ch;
+    } else if (ch === '"' || ch === "'") {
+      q = ch;
+    } else if (/\s/.test(ch)) {
+      if (cur) { out.push(cur); cur = ''; }
+    } else {
+      cur += ch;
+    }
+  }
+  if (cur) out.push(cur);
+  return out;
+}
+
+// Repo from --repo/-R anywhere, else from a repos/OWNER/REPO/ url path.
+function commandRepo(command) {
+  const t = rawTokens(command);
+  for (let i = 0; i < t.length; i += 1) {
+    const tok = t[i];
+    if (tok === '--repo' || tok === '-R') {
+      if (i + 1 < t.length) return t[i + 1];
+    } else if (tok.startsWith('--repo=')) {
+      return tok.slice(7);
+    } else if (tok.startsWith('-R=')) {
+      return tok.slice(3);
+    }
+  }
+  const m = command.match(/repos\/([\w.-]+\/[\w.-]+)\//i);
+  return m ? m[1] : null;
+}
+
+// Flags after `merge` that consume the next token; their =value forms are one token.
+const VALUE_FLAGS = new Set(['--body', '-b', '--body-file', '-F', '--subject', '-t', '--match-head-commit', '--author-email', '-A', '--repo', '-R']);
+
+function mergeSelector(command) {
+  const t = rawTokens(command);
+  let i = t.findIndex((x) => x.toLowerCase() === 'merge');
+  if (i === -1) return null;
+  for (i += 1; i < t.length; i += 1) {
+    const tok = t[i];
+    if (tok.startsWith('-')) {
+      if (VALUE_FLAGS.has(tok)) i += 1;
+      continue;
+    }
+    return tok;
   }
   return null;
 }
 
+// REQ-43: what to look up for a Bash merge call; null when no PR can be identified (API form without a number).
+function bashDescriptor(command) {
+  const list = wordList(command);
+  const ghPrMerge = list.some((w, i) => w === 'pr' && list[i + 1] === 'merge');
+  const repo = commandRepo(command);
+  if (!ghPrMerge) {
+    const m = command.match(/pulls\/(\d+)\/merge/i);
+    return m ? { number: m[1], repo, selector: null } : null;
+  }
+  const sel = mergeSelector(command);
+  if (!sel) return { number: null, repo, selector: null };
+  return /^\d+$/.test(sel) ? { number: sel, repo, selector: null } : { number: null, repo, selector: sel };
+}
+
+// MCP merge tools carry the number and owner/repo in tool_input.
+function mcpDescriptor(input) {
+  const ti = (input && input.tool_input) || {};
+  const raw = ti.pullNumber !== undefined ? ti.pullNumber : (ti.pull_number !== undefined ? ti.pull_number : ti.number);
+  const number = (typeof raw === 'number' || typeof raw === 'string') && /^\d+$/.test(String(raw)) ? String(raw) : null;
+  const repo = typeof ti.owner === 'string' && ti.owner && typeof ti.repo === 'string' && ti.repo ? `${ti.owner}/${ti.repo}` : null;
+  return { number, repo, selector: null };
+}
+
 // REQ-43: the PR's base branch from gh; errors are left for decide to catch.
-function ghBase(command, dir) {
-  const number = prNumber(command);
-  return execFileSync('gh', ['pr', 'view', ...(number ? [String(number)] : []), '--json', 'baseRefName', '--jq', '.baseRefName'], { stdio: ['ignore', 'pipe', 'ignore'], timeout: 5000, encoding: 'utf8', cwd: dir }).trim();
+function ghBase(descriptor, dir) {
+  const d = descriptor || {};
+  const target = d.number || d.selector;
+  const args = ['pr', 'view', ...(target ? [String(target)] : []), ...(d.repo ? ['--repo', String(d.repo)] : []), '--json', 'baseRefName', '--jq', '.baseRefName'];
+  return execFileSync('gh', args, { stdio: ['ignore', 'pipe', 'ignore'], timeout: 5000, encoding: 'utf8', cwd: dir }).trim();
 }
 
 const FLOW_MAIN_REASON = 'In gitflow only the owner moves main, via a release PR from develop. '
@@ -134,11 +204,19 @@ function decide(input, setting, lookup, flow) {
   if (setting === 'auto') {
     if (flow !== 'gitflow') return null;
     if (tool === 'Bash' && pushesMain(command)) return { reason: FLOW_MAIN_REASON };
-    if (MERGE_TOOL.test(tool)) return { reason: FLOW_BASE_REASON };
-    if (tool !== 'Bash' || !mergesPr(command)) return null;
+    let descriptor = null;
+    if (MERGE_TOOL.test(tool)) {
+      descriptor = mcpDescriptor(input);
+      if (!descriptor.number || !descriptor.repo) return { reason: FLOW_BASE_REASON };
+    } else if (tool === 'Bash' && mergesPr(command)) {
+      descriptor = bashDescriptor(command);
+      if (!descriptor) return { reason: FLOW_BASE_REASON };
+    } else {
+      return null;
+    }
     let base = null;
     try {
-      base = lookup ? lookup(command) : null;
+      base = lookup ? lookup(descriptor) : null;
     } catch (e) {
       base = null;
     }
@@ -170,7 +248,7 @@ function run() {
         const dir = process.env.CLAUDE_PROJECT_DIR || input.cwd || process.cwd();
         const setting = mergeSetting(dir);
         const flow = setting === 'auto' ? flowSetting(dir) : 'trunk';
-        d = decide(input, setting, (command) => ghBase(command, dir), flow);
+        d = decide(input, setting, (x) => ghBase(x, dir), flow);
       }
       if (d) process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'deny', permissionDecisionReason: d.reason } }));
     } catch (e) {

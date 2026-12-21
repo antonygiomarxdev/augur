@@ -206,6 +206,7 @@ test('covers: merge/REQ-18/MG-2 the hooks.json PreToolUse command denies gh pr m
 // Added by the builder when the owner amended MG-2 to a coarse word rule (2026-11-28), after four reviews found a new
 // bypass after each shell-parser fix. These replace the builder's earlier parser tests; the tester's tests above stand.
 const shellCall = (command) => ({ tool_name: 'Bash', tool_input: { command } });
+const mcp = (name, input) => ({ tool_name: name, tool_input: input });
 
 test('covers: merge/REQ-18/MG-2 under owner, push with main or master is denied in any shell form', () => {
   const { decide } = gate();
@@ -308,11 +309,15 @@ test('covers: merge/REQ-43 flowSetting reads gitflow from origin/main over the w
 
 test('covers: merge/REQ-43 gitflow with auto allows gh pr merge when lookup gives develop', () => {
   const { decide } = gate();
-  for (const command of ['gh pr merge 12 --squash', 'gh pr merge https://github.com/o/r/pull/12']) {
+  const cases = [
+    ['gh pr merge 12 --squash', { number: '12', repo: null, selector: null }],
+    ['gh pr merge https://github.com/o/r/pull/12', { number: null, repo: null, selector: 'https://github.com/o/r/pull/12' }],
+  ];
+  for (const [command, descriptor] of cases) {
     const calls = [];
-    const lookup = (cmd) => { calls.push(cmd); return 'develop'; };
+    const lookup = (d) => { calls.push(d); return 'develop'; };
     assert.strictEqual(decide(shellCall(command), 'auto', lookup, 'gitflow'), null, 'allowed: ' + command);
-    assert.deepStrictEqual(calls, [command], 'lookup got the command');
+    assert.deepStrictEqual(calls, [descriptor], 'lookup got the descriptor for ' + command);
   }
 });
 
@@ -409,4 +414,159 @@ test('covers: merge/REQ-43 the hook denies a push to main under gitflow and auto
   const allowed = run(bash('git push origin main', allowedRoot));
   assert.strictEqual(allowed.status, 0);
   assert.strictEqual(allowed.stdout, '');
+});
+
+// REQ-43: API form and repo/selector parsing for the lookup descriptor.
+test('covers: merge/REQ-43 gitflow with auto checks the base of gh api and curl merge calls', () => {
+  const { decide } = gate();
+  const commands = [
+    'gh api -X PUT repos/o/r/pulls/5/merge',
+    'curl -X PUT https://api.github.com/repos/o/r/pulls/5/merge',
+  ];
+  for (const command of commands) {
+    for (const [base, ok] of [['main', false], ['develop', true]]) {
+      const calls = [];
+      const lookup = (d) => { calls.push(d); return base; };
+      const d = decide(shellCall(command), 'auto', lookup, 'gitflow');
+      if (ok) assert.strictEqual(d, null, 'allowed: ' + command + ' -> ' + base);
+      else assert.ok(d && typeof d.reason === 'string', 'denied: ' + command + ' -> ' + base);
+      assert.deepStrictEqual(calls, [{ number: '5', repo: 'o/r', selector: null }], 'lookup descriptor: ' + command);
+    }
+  }
+});
+
+test('covers: merge/REQ-43 gitflow with auto denies an api merge with no pulls/N/merge number without calling lookup', () => {
+  const { decide } = gate();
+  const calls = [];
+  const lookup = (d) => { calls.push(d); return 'develop'; };
+  const d = decide(shellCall('gh api -X PUT repos/o/r/pulls/merge'), 'auto', lookup, 'gitflow');
+  assert.ok(d && typeof d.reason === 'string', 'denied without a PR number');
+  assert.match(d.reason, /could not be read/i);
+  assert.strictEqual(calls.length, 0, 'lookup is never called');
+});
+
+test('covers: merge/REQ-43 gitflow with auto reads the repo from --repo, -R, and command position', () => {
+  const { decide } = gate();
+  for (const command of [
+    'gh pr merge 12 --repo o/r',
+    'gh pr merge 12 -R o/r',
+    'gh --repo o/r pr merge 12',
+  ]) {
+    const calls = [];
+    const lookup = (d) => { calls.push(d); return 'develop'; };
+    assert.strictEqual(decide(shellCall(command), 'auto', lookup, 'gitflow'), null, 'allowed: ' + command);
+    assert.deepStrictEqual(calls, [{ number: '12', repo: 'o/r', selector: null }], 'lookup descriptor: ' + command);
+  }
+});
+
+test('covers: merge/REQ-43 gitflow with auto skips --body and finds the PR number', () => {
+  const { decide } = gate();
+  const calls = [];
+  const lookup = (d) => { calls.push(d); return 'develop'; };
+  assert.strictEqual(decide(shellCall('gh pr merge --squash --body "x y" 12 -R o/r'), 'auto', lookup, 'gitflow'), null);
+  assert.deepStrictEqual(calls, [{ number: '12', repo: 'o/r', selector: null }]);
+});
+
+test('covers: merge/REQ-43 gitflow with auto treats a branch name after merge as the selector', () => {
+  const { decide } = gate();
+  const calls = [];
+  const lookup = (d) => { calls.push(d); return 'develop'; };
+  assert.strictEqual(decide(shellCall('gh pr merge some-branch --squash'), 'auto', lookup, 'gitflow'), null);
+  assert.deepStrictEqual(calls, [{ number: null, repo: null, selector: 'some-branch' }]);
+});
+
+test('covers: merge/REQ-43 gitflow with auto looks up a bare gh pr merge with empty descriptor fields', () => {
+  const { decide } = gate();
+  for (const [lookupBranch, ok] of [['develop', true], ['main', false]]) {
+    const calls = [];
+    const lookup = (d) => { calls.push(d); return lookupBranch; };
+    const d = decide(shellCall('gh pr merge --squash'), 'auto', lookup, 'gitflow');
+    if (ok) assert.strictEqual(d, null, 'allowed for ' + lookupBranch);
+    else assert.ok(d && typeof d.reason === 'string', 'denied for ' + lookupBranch);
+    assert.deepStrictEqual(calls, [{ number: null, repo: null, selector: null }], 'lookup called once with null fields');
+  }
+  const throwing = () => { throw new Error('no branch'); };
+  const d = decide(shellCall('gh pr merge --squash'), 'auto', throwing, 'gitflow');
+  assert.ok(d && typeof d.reason === 'string', 'denied when lookup throws');
+  assert.match(d.reason, /could not be read/i);
+});
+
+// REQ-43: MCP merge tools carry owner, repo and pull number in tool_input.
+const MCP_MERGE_NAMES = ['mcp__github__merge_pull_request', 'mcp__github__enable_pr_auto_merge'];
+
+test('covers: merge/REQ-43 gitflow with auto checks MCP merge base from owner/repo/pullNumber', () => {
+  const { decide } = gate();
+  for (const name of MCP_MERGE_NAMES) {
+    for (const [base, ok] of [['develop', true], ['main', false]]) {
+      const calls = [];
+      const lookup = (d) => { calls.push(d); return base; };
+      const d = decide(mcp(name, { owner: 'o', repo: 'r', pullNumber: 7 }), 'auto', lookup, 'gitflow');
+      if (ok) assert.strictEqual(d, null, 'allowed: ' + name + ' -> ' + base);
+      else assert.ok(d && typeof d.reason === 'string', 'denied: ' + name + ' -> ' + base);
+      assert.deepStrictEqual(calls, [{ number: '7', repo: 'o/r', selector: null }], 'lookup descriptor: ' + name);
+    }
+  }
+});
+
+test('covers: merge/REQ-43 MCP merge accepts pull_number, number, and a digit-string number', () => {
+  const { decide } = gate();
+  const inputs = [
+    [{ owner: 'o', repo: 'r', pull_number: 7 }, '7'],
+    [{ owner: 'o', repo: 'r', number: 8 }, '8'],
+    [{ owner: 'o', repo: 'r', pullNumber: '9' }, '9'],
+    [{ owner: 'o', repo: 'r', number: '10' }, '10'],
+  ];
+  for (const name of MCP_MERGE_NAMES) {
+    for (const [input, number] of inputs) {
+      const calls = [];
+      const lookup = (d) => { calls.push(d); return 'develop'; };
+      assert.strictEqual(decide(mcp(name, input), 'auto', lookup, 'gitflow'), null, 'allowed: ' + name + ' ' + JSON.stringify(input));
+      assert.deepStrictEqual(calls, [{ number, repo: 'o/r', selector: null }], 'lookup descriptor: ' + name + ' ' + JSON.stringify(input));
+    }
+  }
+});
+
+test('covers: merge/REQ-43 MCP merge without a number or without owner/repo is denied without lookup', () => {
+  const { decide } = gate();
+  const inputs = [
+    {},
+    { owner: 'o', repo: 'r' },
+    { owner: 'o', repo: 'r', pullNumber: 'x' },
+    { repo: 'r', pullNumber: 7 },
+    { owner: 'o', pullNumber: 7 },
+    { pullNumber: 7 },
+  ];
+  for (const name of MCP_MERGE_NAMES) {
+    for (const input of inputs) {
+      const calls = [];
+      const lookup = (d) => { calls.push(d); return 'develop'; };
+      const d = decide(mcp(name, input), 'auto', lookup, 'gitflow');
+      assert.ok(d && typeof d.reason === 'string', 'denied: ' + name + ' ' + JSON.stringify(input));
+      assert.match(d.reason, /could not be read/i);
+      assert.strictEqual(calls.length, 0, 'lookup not called: ' + name + ' ' + JSON.stringify(input));
+    }
+  }
+});
+
+test('covers: merge/REQ-43 MCP merge is denied when lookup throws or returns empty', () => {
+  const { decide } = gate();
+  const throwing = () => { throw new Error('no branch'); };
+  const empty = () => '';
+  for (const name of MCP_MERGE_NAMES) {
+    for (const lookup of [throwing, empty]) {
+      const d = decide(mcp(name, { owner: 'o', repo: 'r', pullNumber: 7 }), 'auto', lookup, 'gitflow');
+      assert.ok(d && typeof d.reason === 'string', 'denied: ' + name);
+      assert.match(d.reason, /could not be read/i);
+    }
+  }
+});
+
+test('covers: merge/REQ-43 the hook denies an MCP merge with no number under gitflow and auto', () => {
+  const root = project('{"merge": "auto", "flow": "gitflow"}');
+  const r = run({ ...mcp('mcp__github__merge_pull_request', { owner: 'o', repo: 'r' }), cwd: root });
+  assert.strictEqual(r.status, 0);
+  const out = JSON.parse(r.stdout).hookSpecificOutput;
+  assert.strictEqual(out.hookEventName, 'PreToolUse');
+  assert.strictEqual(out.permissionDecision, 'deny');
+  assert.match(out.permissionDecisionReason, /could not be read/i);
 });
