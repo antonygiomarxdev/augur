@@ -200,3 +200,13 @@ test('covers: method/REQ-31/auriga auriga.md closes stdin, does not commit and t
 test('covers: method/REQ-31/auriga work skill delegates to augur:auriga', () => {
   CONTAINS(load('../skills/work/SKILL.md').body, ['augur:auriga', 'in the background']);
 });
+
+test('covers: method/REQ-44/agents agents skill has name "agents" and a description', () => {
+  const a = load('../skills/agents/SKILL.md');
+  assert.strictEqual(a.name, 'agents');
+  assert.ok(a.description && a.description.length > 0, 'has a description');
+});
+
+test('covers: method/REQ-44/agents agents skill holds its three rules', () => {
+  CONTAINS(load('../skills/agents/SKILL.md').body, ['ListAgents', 'TaskStop', 'candidate', 'Age alone never makes a candidate', 'without the owner', 'by name']);
+});
