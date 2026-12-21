@@ -8,6 +8,7 @@ The rules a session reads live in [`plugins/augur/RULES.md`](plugins/augur/RULES
 
 - [The flow](#the-flow)
 - [Merge setting](#merge-setting)
+- [Branch flow](#branch-flow)
 - [Which skill, which shape](#which-skill-which-shape)
 - [When a team pays](#when-a-team-pays)
 - [Verify, do not relay](#verify-do-not-relay)
@@ -41,6 +42,16 @@ The rules a session reads live in [`plugins/augur/RULES.md`](plugins/augur/RULES
 ## Merge setting
 
 Who merges a pull request is set per project in `.augur/config.json` (the old `.puppeteering/config.json` is still read without it). The default is the owner. With `"merge": "auto"`, the session merges once the gates and the review pass. See [`plugins/augur/README.md`](plugins/augur/README.md#merge-setting) for the exact rules, what the merge gate blocks, and how to make GitHub itself hold the line.
+
+## Branch flow
+
+The flow is set per project in `.augur/config.json`: `"flow": "trunk"` (the default) or `"flow": "gitflow"`.
+
+- **trunk:** one long branch, `main`. A short branch per change, a pull request into `main`, a merge. What is merged can be released.
+- **gitflow:** `develop` takes the daily work and `main` moves only when the owner merges a release. Branches for a feature, a fix or a doc start from `develop` and their pull requests target it. With `"merge": "auto"` the session merges into `develop`; `merge-gate` denies a merge into `main`, a merge whose base it cannot read, and a push to `main`. The owner merges the release pull request from `develop` to `main`, and that merge publishes the tag and the release. The hook reads words, not shell: a merge through `gh api graphql` or hidden in a variable is not seen, so protect `main` on GitHub too. Keep the GitHub default branch at `main`, so an install reads what the owner published.
+- **A hotfix:** a branch from `main`, a pull request to `main`, then bring `main` back into `develop`. Run `npm run release:version` on the hotfix branch so the version is bumped and no changeset is left: changesets pending on `main` stop the publish and only print a warning. Nothing does the back-merge for you: if you forget it, the next release undoes the fix.
+
+Augur itself runs gitflow ([REQ-43](docs/requests/REQ-43-git-flow.md)).
 
 ## Which skill, which shape
 

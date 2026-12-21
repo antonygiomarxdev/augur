@@ -1,1 +1,1 @@
-{ "merge": "auto", "scriba": "pi", "model": "opencode-go/deepseek-v4.1-flash" }
+{ "merge": "auto", "flow": "gitflow", "scriba": "pi", "model": "opencode-go/deepseek-v4.1-flash" }
