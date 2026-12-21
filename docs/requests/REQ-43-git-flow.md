@@ -43,3 +43,4 @@ Short path: `GUIDE.md`
 Short path: `.changeset/git-flow.md`
 Short path: `.changeset/git-flow-gate-fix.md`
 Short path: `.changeset/git-flow-one-merge.md`
+Short path: `.changeset/release-window.md`
