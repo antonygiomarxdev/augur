@@ -284,3 +284,129 @@ test('covers: merge/REQ-18/MG-5 the README says what the hook cannot see and how
   for (const s of ['cannot see', 'variable', 'alias', 'branch protection', 'require approvals', 'require a pull request before merging', 'do not allow bypassing', 'bypass list', 'own identity', 'author'])
     assert.ok(low.includes(s), 'README holds "' + s + '"');
 });
+
+// REQ-43: merge flow. Under gitflow with auto, only feature branches are merged into develop; main and master need the owner.
+test('covers: merge/REQ-43 flowSetting gives gitflow only for flow exactly "gitflow"', () => {
+  const { flowSetting } = gate();
+  assert.strictEqual(flowSetting(project('{"flow": "gitflow"}')), 'gitflow');
+  assert.strictEqual(flowSetting(project()), 'trunk');
+  assert.strictEqual(flowSetting(project('not json {')), 'trunk');
+  assert.strictEqual(flowSetting(project('{"flow": "trunk"}')), 'trunk');
+  assert.strictEqual(flowSetting(project('{"merge": "auto"}')), 'trunk');
+  assert.strictEqual(flowSetting(project('{"flow": "GitFlow"}')), 'trunk');
+  assert.strictEqual(flowSetting(projectIn('.augur', '{"flow": "gitflow"}')), 'gitflow');
+});
+
+test('covers: merge/REQ-43 flowSetting reads gitflow from origin/main over the working tree', () => {
+  const { flowSetting } = gate();
+  assert.strictEqual(flowSetting(gitRepo('{"flow": "gitflow"}')), 'gitflow');
+  const root = gitRepo('{"flow": "trunk"}');
+  fs.mkdirSync(path.join(root, '.augur'), { recursive: true });
+  fs.writeFileSync(path.join(root, '.augur', 'config.json'), '{"flow": "gitflow"}');
+  assert.strictEqual(flowSetting(root), 'trunk');
+});
+
+test('covers: merge/REQ-43 gitflow with auto allows gh pr merge when lookup gives develop', () => {
+  const { decide } = gate();
+  for (const command of ['gh pr merge 12 --squash', 'gh pr merge https://github.com/o/r/pull/12']) {
+    const calls = [];
+    const lookup = (cmd) => { calls.push(cmd); return 'develop'; };
+    assert.strictEqual(decide(shellCall(command), 'auto', lookup, 'gitflow'), null, 'allowed: ' + command);
+    assert.deepStrictEqual(calls, [command], 'lookup got the command');
+  }
+});
+
+test('covers: merge/REQ-43 gitflow with auto denies gh pr merge when lookup gives main or master', () => {
+  const { decide } = gate();
+  for (const branch of ['main', 'master', 'main\n']) {
+    const d = decide(shellCall('gh pr merge 12 --squash'), 'auto', () => branch, 'gitflow');
+    assert.ok(d && typeof d.reason === 'string', 'denied for ' + JSON.stringify(branch));
+  }
+});
+
+test('covers: merge/REQ-43 gitflow with auto denies gh pr merge when lookup throws or returns empty', () => {
+  const { decide } = gate();
+  const throwing = () => { throw new Error('no branch'); };
+  const empty = () => '';
+  for (const lookup of [throwing, empty]) {
+    const d = decide(shellCall('gh pr merge 12 --squash'), 'auto', lookup, 'gitflow');
+    assert.ok(d && typeof d.reason === 'string', 'denied when the base branch cannot be read');
+    assert.match(d.reason, /could not be read/i);
+  }
+});
+
+test('covers: merge/REQ-43 gitflow with auto denies pushing main or master with an owner-only reason', () => {
+  const { decide } = gate();
+  for (const command of ['git push origin main', 'git push -u origin HEAD:master']) {
+    const d = decide(shellCall(command), 'auto', () => 'develop', 'gitflow');
+    assert.ok(d && typeof d.reason === 'string', 'denied: ' + command);
+    assert.match(d.reason, /only the owner/i);
+  }
+});
+
+test('covers: merge/REQ-43 gitflow with auto allows feature pushes and everyday commands without calling lookup', () => {
+  const { decide } = gate();
+  const calls = [];
+  const lookup = (cmd) => { calls.push(cmd); return 'develop'; };
+  for (const command of [
+    'git push origin feature/x',
+    'git push -u origin claude/x',
+    'npm run build',
+    'gh pr view 12',
+    'git merge origin/main',
+  ]) {
+    assert.strictEqual(decide(shellCall(command), 'auto', lookup, 'gitflow'), null, 'allowed: ' + command);
+  }
+  assert.strictEqual(calls.length, 0, 'lookup is never called');
+});
+
+test('covers: merge/REQ-43 auto with trunk flow allows every DENIED call and never calls lookup', () => {
+  const { decide } = gate();
+  for (const flow of [undefined, 'trunk']) {
+    const calls = [];
+    const lookup = (cmd) => { calls.push(cmd); return 'main'; };
+    for (const input of DENIED) {
+      assert.strictEqual(decide(input, 'auto', lookup, flow), null, 'allowed with flow ' + flow + ': ' + label(input));
+    }
+    assert.strictEqual(calls.length, 0, 'lookup is never called with flow ' + flow);
+  }
+});
+
+test('covers: merge/REQ-43 owner with gitflow still denies every DENIED call and never calls lookup', () => {
+  const { decide } = gate();
+  const calls = [];
+  const lookup = (cmd) => { calls.push(cmd); return 'develop'; };
+  for (const input of DENIED) {
+    const d = decide(input, 'owner', lookup, 'gitflow');
+    assert.ok(d && typeof d.reason === 'string', 'denied: ' + label(input));
+    assert.ok(d.reason.toLowerCase().includes('merge setting'), label(input) + ' reason names the merge setting');
+  }
+  assert.strictEqual(calls.length, 0, 'lookup is never called');
+});
+
+test('covers: merge/REQ-43 gitflow with auto denies MCP merge tools as unreadable without calling lookup', () => {
+  const { decide } = gate();
+  for (const name of ['mcp__github__merge_pull_request', 'mcp__github__enable_pr_auto_merge']) {
+    const calls = [];
+    const lookup = (cmd) => { calls.push(cmd); return 'develop'; };
+    const d = decide(tool(name), 'auto', lookup, 'gitflow');
+    assert.ok(d && typeof d.reason === 'string', 'denied: ' + name);
+    assert.match(d.reason, /could not be read/i);
+    assert.strictEqual(calls.length, 0, 'lookup is never called for ' + name);
+  }
+});
+
+test('covers: merge/REQ-43 the hook denies a push to main under gitflow and auto, and allows it under trunk and auto', () => {
+  const deniedRoot = project('{"merge": "auto", "flow": "gitflow"}');
+  const denied = run(bash('git push origin main', deniedRoot));
+  assert.strictEqual(denied.status, 0);
+  const out = JSON.parse(denied.stdout).hookSpecificOutput;
+  assert.strictEqual(out.hookEventName, 'PreToolUse');
+  assert.strictEqual(out.permissionDecision, 'deny');
+  assert.match(out.permissionDecisionReason, /only the owner/i);
+
+  const allowedRoot = project('{"merge": "auto"}');
+  const allowed = run(bash('git push origin main', allowedRoot));
+  assert.strictEqual(allowed.status, 0);
+  assert.strictEqual(allowed.stdout, '');
+});
