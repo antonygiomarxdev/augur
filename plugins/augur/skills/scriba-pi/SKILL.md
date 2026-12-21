@@ -12,7 +12,8 @@ pi is a minimal coding CLI: a short system prompt and few tools, so little conte
 From the repo root:
 
 ```
-OPENCODE_API_KEY="$(opencode-console token)" env -u XDG_DATA_HOME -u XDG_STATE_HOME \
+OC="$(command -v opencode-console || echo "$HOME/.local/share/opencode-console/cli/opencode-console")"
+OPENCODE_API_KEY="$("$OC" token)" env -u XDG_DATA_HOME -u XDG_STATE_HOME \
   timeout 600 pi -p --no-session --mode json -ne -ns --no-mcp --no-prompt-templates --no-themes \
   --model <provider>/<model> "$(cat <prompt file>)" < /dev/null > <round>.jsonl 2> <round>.err
 ```
@@ -22,7 +23,7 @@ Each part is there for a measured reason (2026-12-17 and 18, one-file edits on W
 - `< /dev/null` closes stdin. With `-p`, pi reads piped stdin as more input; from a tool shell stdin stays open, and pi waits with no output until the timeout. Without it 11 of 13 rounds hung with exit 124 and an empty log; with it 8 of 8 finished in 10 to 17 s, parallel rounds included.
 - `-ne -ns --no-mcp --no-prompt-templates --no-themes` load nothing but the model and pi's own tools, so no extension or package can slow or break the start.
 - `OPENCODE_API_KEY` carries the login. With no extension loaded, pi has no other source for the opencode-go key and fails with `No API key found for opencode-go`. `opencode-console token` prints a short-lived token of the owner's OpenCode Console login; never print it or write it to a file.
-- The command in the example is a guideline: `opencode-console` may not be on your `PATH`, and where it lives depends on your operating system and how you installed it, so each user sets this up for their own machine — call it by its full path, or put it on `PATH`, or replace the substitution with whatever prints your opencode-go key. Never print the token.
+- `OC` takes `opencode-console` from the `PATH`, else from `~/.local/share/opencode-console/cli/`: its installer does not add it to the `PATH` (seen on Windows). If it lives elsewhere, set `OC` to its full path. Do not report "no key" before both places were tried. Never print the token.
 - `env -u XDG_DATA_HOME -u XDG_STATE_HOME`: with those set, pi looked in the wrong folder and failed with `No API key found`.
 - `--model` comes from `.augur/config.json` `"model"`: the latest DeepSeek Flash on opencode-go (`pi --list-models | grep -i flash` lists them).
 
