@@ -201,6 +201,10 @@ test('covers: method/REQ-31/auriga work skill delegates to augur:auriga', () => 
   CONTAINS(load('../skills/work/SKILL.md').body, ['augur:auriga', 'in the background']);
 });
 
+test('covers: method/REQ-45/gap-pass work skill holds the gap pass before delegating and the not-verified list', () => {
+  CONTAINS(load('../skills/work/SKILL.md').body, ['Gap pass, before delegating', 'by use', 'What was not verified', 'without being asked']);
+});
+
 test('covers: method/REQ-44/agents agents skill has name "agents" and a description', () => {
   const a = load('../skills/agents/SKILL.md');
   assert.strictEqual(a.name, 'agents');

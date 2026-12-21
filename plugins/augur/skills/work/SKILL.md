@@ -37,6 +37,7 @@ Augur does not choose the scriba: the project does. Augur ships scriba skills fo
 
 1. **Pick the scriba.** Read `.augur/config.json` and `.augur/scriba.md`. No `scriba` set: see which scriba CLIs are installed (`pi --version`, `opencode --version`, any `scriba-*` project skill), propose one to the owner with what `scriba.md` says, and save it to the config only after the owner says yes. The owner changes scriba or model by saying so: update the config.
 2. **Split into pieces.** One piece per spec: with Scriptorium, the approved small spec (its quoted rows, its Files table, its done command); without it, a part of the approved brief. The spec must be complete and short; a spec too big or too vague for one scriba run is split into smaller specs in Scriptorium, not patched with text in the prompt. No two running pieces share a file.
+   **Gap pass, before delegating (REQ-45).** Without being asked, list every place the change must reach and give each one to a piece. Find them by use, not only by name: paths, commands, config files, CI, docs that describe the behaviour. Name the one real run that proves the result and add it to the check.
 3. **Delegate each piece** to one `augur:auriga` subagent, in the background. Its prompt carries the piece's goal, its rows or spec path, the files it may change, the check, the repo root and the round command from the scriba's skill with the model filled in. Independent pieces start at once. Tell the auriga that a hook refusal is a stop, never a path to get around.
 4. **Stay free.** While aurigae run, the lead answers the owner and does other work. It reads each auriga's report when it lands.
 5. **Read the diff.** `git diff --stat`, then the changed lines. Check the line endings did not change (`git diff --ignore-cr-at-eol --stat` must match), and that no file outside the piece changed.
@@ -49,7 +50,7 @@ Augur does not choose the scriba: the project does. Augur ships scriba skills fo
 
 ## Report to the owner
 
-The check's output, the scriba and model, its cost, the rounds, the aurigae used, and any `Augur:` line about a step that failed or did not fit.
+What was not verified, listed before you say done: each place from the gap pass that no command or run proved, without being asked. The check's output, the scriba and model, its cost, the rounds, the aurigae used, and any `Augur:` line about a step that failed or did not fit.
 
 ## When the scriba fails
 
