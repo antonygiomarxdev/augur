@@ -6,6 +6,7 @@ One line per scriba run, newest first: date | spec | scriba and model | rounds, 
 2026-12-24 | REQ-48 review fixes | pi opencode-go/deepseek-v4.1-flash | 3 rounds (one file each), $0.004, 17 to 28 s each | 2 (augur:censor FAIL, augur:lector 4 findings) | asked: no | ok, 153 tests pass, 4 mutants killed
 2026-12-24 | REQ-48 lector model pin | pi opencode-go/deepseek-v4.1-flash | 2 rounds, $0.003, 27 and 19 s | 0 | asked: no | ok, 153 tests pass
 2026-12-24 | REQ-48 texts and tests | pi opencode-go/deepseek-v4.1-flash | 1 round (12 one-file prompts), $0.033, 12 to 60 s each | 0 | asked: no | ok, 153 tests pass
+2026-12-24 | REQ-49 ci.yml | pi opencode-go/deepseek-v4.1-flash | 1 round, $0.001, 31 s | 0 | asked: no | ok, 186 tests pass
 2026-12-23 | REQ-47 texts | pi opencode-go/deepseek-v4.1-flash | 3 rounds (15 one-file prompts), $0.018, 9 to 31 s each | 1 (augur:censor, FAIL: a fallback missing in RULES.md) | asked: no | ok; the auriga found a GUIDE row the spec had missed
 2026-12-23 | REQ-47 hooks and tests | pi opencode-go/deepseek-v4.1-flash | 1 round, $0.003, 40 s | 0 | asked: no | ok, 147 tests pass
 2026-12-18 | REQ-29 test file | pi claude-haiku-5-5 | 1 round, $0.009, time not measured | 1 (augur:censor, PASS) | asked: no | ok, 3 tests, mutant kills them; run alone after the parallel run below
