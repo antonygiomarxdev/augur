@@ -1,3 +1,4 @@
 {
-  "format": 3
+  "format": 3,
+  "reviewModel": "claude-sonnet-5-6"
 }
