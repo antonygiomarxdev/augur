@@ -6,7 +6,7 @@ Status: Draft
 
 Augur is an opinionated way to work with Claude Code, shipped as three Claude Code plugins. It serves one owner who gives work to Claude Code sessions. Opus refines a brief with the owner until the owner approves it. Then the lead delegates each piece to a Sonnet subagent that drives a cheap scriba model through pi, and the scriba writes the code. Agent teams only when milites must talk. A report is a claim until a command proves it, and whoever wrote the code does not review it. What must hold is enforced by a hook, not by a line of advice.
 
-Last change: 2026-12-18, REQ-34: the monitor (specula, the band and the office page) is removed; Augur ships three plugins
+Last change: 2026-12-23, REQ-47: the per-prompt reminder is removed
 
 Decisions not yet absorbed: [DECISIONS.md](DECISIONS.md). Terms: [GLOSSARY.md](GLOSSARY.md).
 
@@ -43,7 +43,7 @@ These counts were not redone after 2026-11-20.
 
 Augur is one product: a way of working, shipped as one Claude Code marketplace with three plugins, each under its own name (REQ-21). It runs on Claude Code (D-12).
 
-- **augur (the core).** Injects the rules at session start, reminds the flow on each work prompt in the main session, and blocks merging unless the owner allows it. Skills `brief` and `work`, agent `censor`.
+- **augur (the core).** Injects the rules at session start and blocks merging unless the owner allows it. Skills `brief` and `work`, agent `censor`.
 - **cohors (optional).** The skill `team`: generic teammates, one per independent piece, only when a team pays.
 - **memoria (optional).** The skills `reflect` and `probe`, the agents `annalis` and `iudex`: at most one lesson per run, and a blind probe before a rule changes.
 
@@ -88,7 +88,7 @@ The owner is the only user (D-8). The session and its teammates are sessions the
 |---|---|---|
 | UC-1 | Learn the way of working | An owner or a session reads the onboarding and guide and knows the flow, when a team pays, and what failed before. |
 | UC-2 | Agree a brief and do the work | Opus and the owner agree a brief; then the lead delegates each piece to a Sonnet subagent that drives pi to write the code; the lead reruns the brief's check and pastes its output. |
-| UC-3 | Get the rules in every session | A session receives the rules at start, resume, clear and compaction, and a reminder of the flow on each work prompt, without the owner pasting anything. |
+| UC-3 | Get the rules in every session | A session receives the rules at start, resume, clear and compaction, without the owner pasting anything. |
 | UC-7 | Report what the way of working got wrong | The owner files a field report or docs mismatch, or the session reports an `Augur:` line, and the rules change with the run that shows it. |
 | UC-8 | Work in the desktop app | The owner gets the brief, the work and independent review in the desktop app too, not only in the terminal (D-16). |
 | UC-10 | Run a team only when milites must talk | The session splits an approved brief into pieces whose milites must talk while they work, starts one generic teammate per piece, collects each check's output, and says why a team was used (cohors). |
@@ -112,7 +112,7 @@ Out: the Herdr desktop app panel (REQ-21); the pi engine and REQ-19 (REQ-20); fi
 | merge | `docs/merge/` | The merge setting, the merge-gate hook and its docs | UC-12 |
 | ops | `docs/ops/` | Releases, changesets, version checks and Scriptorium install | none |
 
-No folder covers UC-3 (rules injection and the reminder) or UC-10 (cohors) yet. See Q-21.
+No folder covers UC-3 (rules injection) or UC-10 (cohors) yet. See Q-21.
 
 ## 8. Success criteria
 
@@ -146,5 +146,5 @@ Finding, not a criterion: the same sessions asked for no brief and wrote the fil
 The owner answered Q-1 to Q-19 on 2026-11-20 (D-6 to D-24). REQ-20 and REQ-21 open these:
 
 - **Q-20.** Answered 2026-12-20 (D-37): "a fresh session in any project starts no team by default, in 3 of 3 probes". Asking for a brief first is not a criterion yet.
-- **Q-21.** Which slice holds UC-3 (rules and reminder) and UC-10 (cohors)? Recommendation: a new slice `core` for UC-3 and a new slice `cohors` for UC-10, created when their first request is accepted.
+- **Q-21.** Which slice holds UC-3 (rules) and UC-10 (cohors)? Recommendation: a new slice `core` for UC-3 and a new slice `cohors` for UC-10, created when their first request is accepted.
 - **Q-22.** D-1, D-4, D-25, D-26, D-27, D-31 and D-33 rest on fixed roles, a coordinator that delegates, or herdr; the glossary still defines Coordinator, Teammate (with a role), Pile and Add-on for the old product. Recommendation: mark those decisions superseded by REQ-20 and REQ-21, and redefine Teammate as a generic session with no role.

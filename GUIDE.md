@@ -63,7 +63,7 @@ Pick the skill by the step, and the shape by the work. This is this guide's own 
 | The situation | Take |
 | --- | --- |
 | A question, a one-file read, a one-line fix | No skill: answer or do it |
-| Multi-step work with no approved brief or spec | `augur:brief`; with Scriptorium, `scriptorium:request`, then its spec |
+| Multi-step work with no approved brief or spec | `augur:brief`; in a project with `.scriptorium/config.json`, `scriptorium:request`, then its spec, and no brief |
 | An approved brief or spec, code to write | `augur:work` |
 | A bug in behaviour that already has an FRD (Scriptorium) | `scriptorium:fix`, then `augur:work` |
 | CI, configuration, dependencies, a refactor (Scriptorium) | `scriptorium:ops`, then `augur:work` |
@@ -129,7 +129,6 @@ If you run one, these held up:
 | Hook | Use |
 | --- | --- |
 | `SessionStart` | Add the rules to the session. augur does this at start, resume, `/clear` and compaction |
-| `UserPromptSubmit` | Remind the flow on each work prompt. augur does this in the main session only |
 | `PreToolUse` | Deny a dangerous command. A deny holds in every permission mode. augur's merge gate uses it |
 | `Stop` | Send the session back when a check fails. By default it blocks at most 8 times in a row with no tool call between. `CLAUDE_CODE_STOP_HOOK_BLOCK_CAP` changes that |
 | `TaskCreated`, `TaskCompleted` | Refuse a task with no check, or completion until the check passes |
@@ -144,7 +143,7 @@ A lesson becomes a rule, a `RULES.md` line or a hook only with `Status: adopted`
 
 ## With Scriptorium
 
-Augur does not decide what to build. [Scriptorium](https://github.com/antonygiomarxdev/scriptorium) does: a checked chain of documents from the product down to small approved specs. A small spec is a ready brief: rows quoted from its parent, at most 3 files, one done command. Hand pi the spec path, not a retelling. A miles that needs a file outside the spec stops and asks; fix the spec, not the report. *Observed* ([issue #11](https://github.com/antonygiomarxdev/augur/issues/11)): briefs that retold the decision made milites optimise for the brief, and one touched six files where the spec named three. Run the final gates on every system CI covers.
+Augur does not decide what to build. [Scriptorium](https://github.com/antonygiomarxdev/scriptorium) does: a checked chain of documents from the product down to small approved specs. A small spec is a ready brief: rows quoted from its parent, at most 3 files, one done command. So `augur:brief` steps aside in a project with `.scriptorium/config.json`, and the owner approves once ([REQ-47](docs/requests/REQ-47-brief-steps-aside.md)). Hand pi the spec path, not a retelling. A miles that needs a file outside the spec stops and asks; fix the spec, not the report. *Observed* ([issue #11](https://github.com/antonygiomarxdev/augur/issues/11)): briefs that retold the decision made milites optimise for the brief, and one touched six files where the spec named three. Run the final gates on every system CI covers.
 
 ## Cost
 

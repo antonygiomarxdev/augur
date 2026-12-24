@@ -1,6 +1,6 @@
 ---
 name: work
-description: Use after the owner approved a brief, to do the work - the lead delegates each piece to a Sonnet subagent (augur:auriga) that drives a cheap headless scriba the project chose, then the lead reruns the check and reviews by risk. The default way to get code written.
+description: Use after the owner approved a brief or, with Scriptorium, an approved spec, to do the work - the lead delegates each piece to a Sonnet subagent (augur:auriga) that drives a cheap headless scriba the project chose, then the lead reruns the check and reviews by risk. The default way to get code written.
 ---
 
 # Work (Augur step 2)

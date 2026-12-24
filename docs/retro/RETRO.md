@@ -18,7 +18,7 @@ Open entries only. An entry closes when its prevention exists and the replay of 
 - **Step that should have caught it:** gate (the session-start rules)
 - **Class:** rules-without-start
 - **Recurrence:** 1 LESSONS entry; 1 of 3 fresh sessions put TaskList first on the multi-step probe, 3 of 3 after puppet-teams 0.2.1
-- **Prevention:** `mods/puppet-teams/hooks/remind.js` through `mods/puppet-teams/hooks/hooks.json`: a per-prompt reminder to start with TaskList
+- **Prevention:** `mods/puppet-teams/hooks/remind.js` through `mods/puppet-teams/hooks/hooks.json`: a per-prompt reminder to start with TaskList. Removed by REQ-47: with it in place, 0 of 3 sessions asked for a brief or delegated (REQ-39); the write gate (REQ-40) enforces the delegation
 - **Replay:** `mods/puppet-teams/hooks/remind.test.js:52`; `node --test mods/puppet-teams/hooks/remind.test.js` passes (CHK-1); 9 probes recorded in the LESSONS entry. Not closed
 - **Status:** open
 

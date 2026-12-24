@@ -1,11 +1,21 @@
 ---
 name: brief
-description: Use before any multi-step work - a feature, a fix across files, a refactor, research that feeds a change. Refine a brief with the owner until the owner approves it, so the work starts from one agreed page instead of a guess.
+description: Use before any multi-step work - a feature, a fix across files, a refactor, research that feeds a change. Refine a brief with the owner until the owner approves it, so the work starts from one agreed page instead of a guess. In a project with .scriptorium/config.json, use scriptorium:request instead.
 ---
 
 # Brief (Augur step 1)
 
 The brief is the page the work runs from. Opus writes it with the owner; nobody starts the work before the owner says it is right.
+
+## With Scriptorium, step aside
+
+If the repo root has `.scriptorium/config.json`, write no brief and ask the owner to approve none: the request and its chain are that page, and the owner is asked once.
+
+- A change or a feature: `scriptorium:request`, then the chain it leads to.
+- A bug or a small change to behaviour that has an FRD: `scriptorium:fix`.
+- CI, configuration, dependencies or a refactor: `scriptorium:ops`.
+
+When the owner has approved the spec, go to `augur:work`. If those skills are not installed, say so in one line that starts with `Augur:` and use the steps below.
 
 ## Steps
 
@@ -18,7 +28,7 @@ The brief is the page the work runs from. Opus writes it with the owner; nobody 
    - **Out of scope:** what this work does not do.
    - **Decisions for the owner:** only the few that matter, each with your recommendation. Default the rest and say so.
 3. **Refine with the owner.** Show the brief, take the corrections, show it again. The owner approves it in their own words; you never mark it approved yourself.
-4. **Save it** where the project keeps such pages. With Scriptorium, as a request (REQ): the goal in its Summary, each file as a `Short path:` line, and `## Must be true`, `## Check` and `## Out of scope` sections; the small specs come after, through the fix or spec chain. Without Scriptorium, the plan in the conversation is enough.
+4. **Keep it.** The plan in the conversation is enough.
 
 Then go to `augur:work`.
 
