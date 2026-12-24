@@ -18,10 +18,10 @@ The answer to "¿Vamos con la A?": the stop rule and the reader, the reader on e
 On three specs with a planted gap, the auriga of 2.4 built 4 of 9 in silence. A value invented in the code and repeated in its test passes every test, because the same scriba wrote both.
 
 ## Must be true
-- The auriga reads the spec against the code first. On a gap it changes no file and reports `GAP`. Its report starts with `DONE`, `GAP` or `FAILED`, names the test of each row, and lists every choice the spec does not state.
+- The auriga reads the spec against the code first. On a gap it changes no file and reports `GAP`. Its report starts with `DONE`, `GAP` or `FAILED`, names the test of each row, and lists every choice the spec does not state and the owner would notice; a choice found after the build is a `GAP` too.
 - `augur:lector` exists: `claude-sonnet-5-6` by its full id, not the alias `sonnet` (D-40), medium effort, only Read, Grep and Glob. The lead runs it on every piece once the check passes.
 - On a real gap nobody writes code, the lead included. The text is corrected and the owner approves it again.
-- What the code misses goes back to the auriga without the owner. Of the open choices, the owner gets those they would meet in normal use; the rest are noted in the report.
+- What the code misses goes back to the auriga without the owner. Of the open choices, from the auriga or the lector, the owner gets those they would meet in normal use; the rest are noted in the report.
 - Review by risk stays, after the reading.
 
 ## Check
@@ -49,4 +49,5 @@ Short path: `GUIDE.md`
 Short path: `AGENTS.md`
 Short path: `.changeset/gaps-stop-the-work.md`
 Short path: `.changeset/lector-model.md`
+Short path: `.changeset/small-choices.md`
 Short path: `.augur/scriba.md`

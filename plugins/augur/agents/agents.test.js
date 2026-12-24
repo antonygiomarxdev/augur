@@ -240,6 +240,7 @@ test('covers: roles/REQ-48/auriga auriga.md headings Input, Method, Report and i
   const body = load('auriga.md').body;
   HEADINGS(body, ['Input', 'Method', 'Report']);
   CONTAINS(body, [
+    'First line: `DONE`, `GAP` or `FAILED`',
     'change no file, choose nothing, and report',
     'GAP',
     'Per row id of the spec: the test that covers it',

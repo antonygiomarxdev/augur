@@ -42,7 +42,7 @@ Augur does not choose the scriba: the project does. Augur ships scriba skills fo
 5. **Read the diff.** `git diff --stat`, then the changed lines. Check the line endings did not change (`git diff --ignore-cr-at-eol --stat` must match), and that no file outside the piece changed.
 6. **Rerun the check** from the brief, or the spec's done command, and paste its output. A report is a claim until the lead reruns it. Failing: send the failure back to the same auriga for another round. After 3 rounds that do not converge, write it yourself or bring it to the owner; when the cause is the spec or the brief it is a gap, and you do not write it either.
 7. **Have it read.** On every piece, once the check passes. Write the piece's diff to a file outside the repo, new files included (`git add -N <new files>`, then `git diff -- <the piece's files> > <file>`), and spawn `augur:lector` with the spec's path (without a spec, a file with the approved brief), the diff's path and the repo root. A finding is a claim: check it against the text and the code before you act on it.
-   - `MISS` that holds: back to the same auriga as another round, then one new reading.
+   - `MISS` that holds: back to the same auriga as another round, then one new reading. These rounds count toward the 3 of step 6, and step 6 says what to do after them.
    - `CHOICE` the owner would meet in normal use: a gap, below.
    - Any other `CHOICE`: one line in your report to the owner. It does not stop the piece.
    A clean reading lowers the risk; it does not prove there is no gap.
@@ -56,7 +56,7 @@ Augur does not choose the scriba: the project does. Augur ships scriba skills fo
 
 A gap is a case the approved spec or brief leaves open, two rows that ask for different results, or a name the code does not have, where two builders would differ and the owner would notice. An auriga reports it as `GAP`; a lector as a `CHOICE`.
 
-1. **Check it** against the words of the text and the code it names. When the text settles it, or the code leaves only one way to build it, send the piece back to the auriga and quote what settles it. Nothing to quote: it is the owner's to settle, not yours.
+1. **Check it** against the words of the text and the code it names. When the text settles it, or the code leaves only one way to build it, send the piece back to the auriga and quote what settles it. A case the owner would not meet in normal use does not stop the piece: tell the auriga which way to build it, and put that choice in one line of your report. Two rows that disagree and a name the code does not have are never that case. Anything else is the owner's to settle, not yours.
 2. **A real gap stops the piece.** Nobody writes code for it: no other round, and not you. Code already written for it is not committed. Pieces that do not depend on it go on.
 3. **Ask the owner:** the words of the text, the case, each option with what it implies, and your recommendation.
 4. **Correct the text first.** With Scriptorium, through the skill that owns the document (`scriptorium:spec`, `scriptorium:frd`), and the owner approves it again. Without it, in the brief, with the owner's yes. Then delegate the piece again.
