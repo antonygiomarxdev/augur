@@ -43,7 +43,7 @@ These counts were not redone after 2026-11-20.
 
 Augur is one product: a way of working, shipped as one Claude Code marketplace with three plugins, each under its own name (REQ-21). It runs on Claude Code (D-12).
 
-- **augur (the core).** Injects the rules at session start and blocks merging unless the owner allows it. Skills `brief` and `work`, agent `censor`.
+- **augur (the core).** Injects the rules at session start and blocks merging unless the owner allows it. Skills `brief` and `work`, agents `auriga`, `lector` and `censor`.
 - **cohors (optional).** The skill `team`: generic teammates, one per independent piece, only when a team pays.
 - **memoria (optional).** The skills `reflect` and `probe`, the agents `annalis` and `iudex`: at most one lesson per run, and a blind probe before a rule changes.
 
@@ -56,7 +56,7 @@ flowchart LR
   S --> D[augur:auriga subagents]
   D --> P[pi writes with a cheap model]
   P --> C[Check: command and output]
-  C --> R[Review scaled by risk]
+  C --> R[Fresh reading, then review by risk]
   R --> O
   S -.milites must talk.-> T[Agent team]
 ```
@@ -71,11 +71,11 @@ The owner is the only user (D-8). The session and its teammates are sessions the
 
 ## 4. Principles
 
-1. **Agree the brief first.** Opus refines the brief with the owner until the owner approves it. Work that starts from a guess ends in rework. (REQ-20)
+1. **Agree the brief first.** Opus refines the brief with the owner until the owner approves it. Work that starts from a guess ends in rework. A gap found later stops the piece until the owner approves the corrected text (REQ-48). (REQ-20)
 2. **The lead delegates; a team only when milites must talk.** Each piece goes to one Sonnet subagent (`augur:auriga`) that drives the scriba, so the lead never blocks. An agent team runs only when milites must talk while they work, and the lead says why. Milites are generic: no fixed roles. (REQ-31, D-34; amends REQ-20, which replaced "one coordinator per goal with a team by role", D-1 and D-4)
 3. **A cheap model writes.** The session reads, plans, checks and commits; pi, in its factory configuration, writes the code with a cheap model. (REQ-20)
 4. **A report is a claim.** Read the command and its output, then run the check again.
-5. **Whoever wrote it does not review it.** Review is scaled by risk: low risk is the session's own rerun of the check; shared code, security, data or a public interface gets a fresh censor. (REQ-20)
+5. **Whoever wrote it does not review it.** A fresh lector reads every piece against the approved text (REQ-48). The review then scales by risk: low risk is the session's own rerun of the check; shared code, security, data or a public interface also gets a fresh censor. (REQ-20)
 6. **What must hold is enforced.** A line in a document is advice; a hook the machine runs every time is a guarantee. Delete rules that are only preferences.
 7. **Evidence over assertion.** Every rule comes from a run or an official source, says which, and says what was not measured. A rule changes only after a blind probe.
 8. **Know without asking.** The owner can tell what any agent is doing and why without asking the session. Information comes before looks. (Owner, 2026-11-18; memory note (paraphrase): can I tell what an agent is doing and why, without asking the lead?)
@@ -108,7 +108,7 @@ Out: the Herdr desktop app panel (REQ-21); the pi engine and REQ-19 (REQ-20); fi
 | Slice | Folder | Covers | Use cases |
 |---|---|---|---|
 | method | `docs/method/` | The guide, onboarding, lessons, probes, the iudex and the annalis | UC-1, UC-2, UC-7, UC-8, UC-11 |
-| roles | `docs/roles/` | The `censor` agent | UC-2 |
+| roles | `docs/roles/` | The `auriga`, `lector` and `censor` agents | UC-2 |
 | merge | `docs/merge/` | The merge setting, the merge-gate hook and its docs | UC-12 |
 | ops | `docs/ops/` | Releases, changesets, version checks and Scriptorium install | none |
 

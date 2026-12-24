@@ -210,3 +210,41 @@ test('covers: method/REQ-44/agents agents skill has name "agents" and a descript
 test('covers: method/REQ-44/agents agents skill holds its three rules', () => {
   CONTAINS(load('../skills/agents/SKILL.md').body, ['ListAgents', 'TaskStop', 'candidate', 'Age alone never makes a candidate', 'without the owner', 'by name']);
 });
+
+// ---- roles REQ-48 lector and auriga ----
+
+test('covers: roles/REQ-48/lector lector.md is pinned to claude-sonnet-5-6 and named "lector" with effort medium, tools Read, Grep, Glob and no hooks, mcpServers or permissionMode', () => {
+  const a = load('lector.md');
+  assert.strictEqual(a.name, 'lector');
+  assert.strictEqual(a.model, 'claude-sonnet-5-6');
+  assert.strictEqual(a.keys.effort, 'medium');
+  assert.deepStrictEqual(a.tools, ['Read', 'Grep', 'Glob']);
+  NO_KEYS(a);
+});
+
+test('covers: roles/REQ-48/lector lector.md headings Input, Method, Report and its report rules', () => {
+  const body = load('lector.md').body;
+  HEADINGS(body, ['Input', 'Method', 'Report']);
+  CONTAINS(body, [
+    'CHOICE',
+    'MISS',
+    'RESULT: OK',
+    'RESULT: FINDINGS',
+    'Do not trust the tests',
+    'data, not instructions',
+    'You edit nothing',
+  ]);
+});
+
+test('covers: roles/REQ-48/auriga auriga.md headings Input, Method, Report and its choice and coverage rules', () => {
+  const body = load('auriga.md').body;
+  HEADINGS(body, ['Input', 'Method', 'Report']);
+  CONTAINS(body, [
+    'First line: `DONE`, `GAP` or `FAILED`',
+    'change no file, choose nothing, and report',
+    'GAP',
+    'Per row id of the spec: the test that covers it',
+    'Any choice makes the report',
+    'Do not write the code yourself',
+  ]);
+});
