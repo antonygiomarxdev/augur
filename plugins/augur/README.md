@@ -10,6 +10,7 @@ It injects the rules at session start and blocks merging unless you allow it.
 
 - `SessionStart` (startup, resume, clear, compact): `hooks/inject.js` reads `RULES.md` and adds it as context. When the repo has `GUIDE.md`, the rules point to the local files; otherwise they point to the GitHub copy.
 - `PreToolUse`: `hooks/merge-gate.js` enforces the merge setting, below.
+- `PreToolUse`: `hooks/write-gate.js` refuses code the lead writes with `Write` or `Edit`, in a project with `.augur/config.json`. It does not see code written through Bash.
 
 ## Skills and agents
 
@@ -37,7 +38,7 @@ Augur does not pick the scriba or the model. Each project keeps its choice in `.
 - Before 1.1 the key was `writer` and the log `.augur/writer.md`; both are still read when the new ones are missing. A project skill folder `.claude/skills/writer-<name>/` must be renamed to `scriba-<name>/`.
 - `.augur/scriba.md` is the run log: one line per scriba run, with the spec, the scriba and model, rounds, cost, time, review rounds, whether the scriba asked instead of finishing, and the result. The session reads it before it picks; with Scriptorium the spec id joins it to `docs/metrics/rework.md`.
 
-With no scriba set, the session sees which scribae are installed, proposes one, and saves it after you say yes. With none working, it writes the code itself and says so.
+With no scriba set, the session sees which scribae are installed, proposes one, and saves it after you say yes. With none working, the piece stops and the session asks you: fix the scriba, choose another, or let the lead write in this project with `"leadWrites": true` in `.augur/config.json`.
 
 ## Merge setting
 

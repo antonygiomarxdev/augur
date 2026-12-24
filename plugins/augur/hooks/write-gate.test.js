@@ -52,7 +52,7 @@ test('covers: write-gate/REQ-40 the deny reason names augur:auriga and the escap
   const d = gate().decide(input('Write', path.join(DENIED, 'src', 'a.js'), DENIED), {}, fs);
   assert.strictEqual(
     d.reason,
-    'Augur: the lead does not write code. Delegate this piece to augur:auriga (see augur:work). To write it yourself, set "leadWrites": true in .augur/config.json or AUGUR_LEAD_WRITES=1.',
+    'Augur: the lead does not write code. Delegate this piece to augur:auriga (see augur:work). If the scriba does not start, stop and tell the owner: nobody writes the code in its place, not through Bash either. Only the owner lets the lead write, with "leadWrites": true in .augur/config.json or AUGUR_LEAD_WRITES=1.',
   );
 });
 

@@ -61,7 +61,7 @@ The way of working behind them is in [`GUIDE.md`](GUIDE.md) and [`LESSONS.md`](L
 
 ## Quick start
 
-You need Claude Code, git, and one headless coding CLI on your `PATH` as the scriba, such as [pi](https://github.com/earendil-works/pi) or [opencode](https://opencode.ai). Without one, the lead writes the code itself. In Claude Code, send one prompt each:
+You need Claude Code, git, and one headless coding CLI on your `PATH` as the scriba, such as [pi](https://github.com/earendil-works/pi) or [opencode](https://opencode.ai). Without one the lead stops and asks you before any code is written. In Claude Code, send one prompt each:
 
 ```
 /plugin marketplace add antonygiomarxdev/augur

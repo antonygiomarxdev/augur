@@ -3,7 +3,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const REASON = 'Augur: the lead does not write code. Delegate this piece to augur:auriga (see augur:work). To write it yourself, set "leadWrites": true in .augur/config.json or AUGUR_LEAD_WRITES=1.';
+const REASON = 'Augur: the lead does not write code. Delegate this piece to augur:auriga (see augur:work). If the scriba does not start, stop and tell the owner: nobody writes the code in its place, not through Bash either. Only the owner lets the lead write, with "leadWrites": true in .augur/config.json or AUGUR_LEAD_WRITES=1.';
 
 const WRITE_TOOLS = new Set(['Write', 'Edit', 'MultiEdit']);
 const CODE_EXTS = new Set(['js', 'mjs', 'cjs', 'jsx', 'ts', 'tsx', 'py', 'go', 'rs', 'java', 'kt', 'rb', 'php', 'cs', 'c', 'cpp', 'h', 'hpp', 'swift', 'sh', 'ps1', 'sql', 'vue', 'svelte']);

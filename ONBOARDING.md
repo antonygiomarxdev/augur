@@ -83,7 +83,7 @@ Commands:
 | Symptom | Cause and fix |
 | --- | --- |
 | No rules at session start | augur is not installed or not enabled: `/plugin`. |
-| The session never mentions pi | pi is not on `PATH`. The session says so with an `Augur:` line and writes the code itself |
+| The session stops and says pi did not start | pi is not on `PATH`, or has no key. The `Augur:` line gives the error. Fix it, name another scriba, or let the lead write in this project with `"leadWrites": true` in `.augur/config.json` |
 | `TaskList` does not answer in a team | `CLAUDE_CODE_ENABLE_TODO_TOOLS` is not set |
 
 Not verified yet: teammates in split panes, and macOS and Linux.
