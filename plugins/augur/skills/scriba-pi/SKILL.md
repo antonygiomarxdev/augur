@@ -39,4 +39,4 @@ One file per prompt: the round stays short and its diff easy to read. Several on
 
 ## Not installed
 
-`pi --version` fails: the project picks another scriba, or the session writes.
+`pi --version` fails: pi cannot start, and the piece stops. The lead brings it to the owner, as `augur:work` says in "When the scriba fails".

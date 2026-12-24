@@ -29,4 +29,4 @@ opencode run --format json --auto --archived [-m <provider>/<model>] "$(cat <pro
 
 ## Not installed
 
-`opencode --version` fails: the project picks another scriba, or the session writes.
+`opencode --version` fails: opencode cannot start, and the piece stops. The lead brings it to the owner, as `augur:work` says in "When the scriba fails".

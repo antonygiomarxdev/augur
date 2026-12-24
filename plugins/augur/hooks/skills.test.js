@@ -85,3 +85,44 @@ test('covers: method/REQ-48/rules RULES.md has the lector and stops at a gap', (
   assert.ok(rules.includes('On every piece, a fresh `augur:lector` reads the diff'));
   assert.ok(rules.includes('nobody writes code for it, you included'));
 });
+
+test('covers: method/REQ-51/work work skill stops when the scriba does not start', () => {
+  const text = fs.readFileSync(path.join(plugin, 'skills', 'work', 'SKILL.md'), 'utf8').replace(/\r\n/g, '\n');
+  const lines = text.split('\n');
+  const start = lines.indexOf('## When the scriba fails');
+  assert.ok(start !== -1, 'no When the scriba fails section');
+  let end = lines.findIndex((l, i) => i > start && l.startsWith('## '));
+  if (end === -1) end = lines.length;
+  const body = lines.slice(start + 1, end).join('\n');
+  for (const s of ['the piece stops', 'not through Bash either', 'Fix the scriba', 'Use another scriba', 'Let the lead write in this project', 'Never set `leadWrites` without that yes', 'Where the owner already set `"leadWrites": true`, write the code', 'goes on as it was planned', 'change for the pieces that follow too', 'which costs more', 'it stays until the owner takes it off']) {
+    assert.ok(body.includes(s), 'section mentions ' + s);
+  }
+  assert.ok(!body.includes('write the code in this session'), 'section does not allow writing in this session');
+  for (const s of ['The lead writes code only where the owner set `"leadWrites": true` in `.augur/config.json`', 'After 3 rounds that do not converge, bring it to the owner with what failed in each round; with `"leadWrites": true` you may write it yourself instead', 'The auriga already has the round command of `scriba-pi` and `scriba-opencode`; for another scriba, add the command from its skill']) {
+    assert.ok(text.includes(s), 'work skill mentions ' + s);
+  }
+});
+
+test('covers: method/REQ-51/docs no document says the lead or the session writes when the scriba fails', () => {
+  const root = path.resolve(plugin, '..', '..');
+  const files = [
+    path.join(root, 'README.md'),
+    path.join(root, 'GUIDE.md'),
+    path.join(root, 'ONBOARDING.md'),
+    path.join(plugin, 'README.md'),
+    path.join(plugin, 'RULES.md'),
+    path.join(plugin, 'skills', 'work', 'SKILL.md'),
+    path.join(plugin, 'skills', 'scriba-pi', 'SKILL.md'),
+    path.join(plugin, 'skills', 'scriba-opencode', 'SKILL.md'),
+  ];
+  for (const file of files) {
+    const text = fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
+    assert.doesNotMatch(text, /writes the code itself|or the session writes|write it yourself or/i, path.basename(file));
+  }
+  const rules = fs.readFileSync(path.join(plugin, 'RULES.md'), 'utf8').replace(/\r\n/g, '\n');
+  assert.ok(rules.includes('A scriba that does not start stops the piece too'));
+  assert.ok(rules.includes('unless `.augur/config.json` already says `"leadWrites": true`'));
+  assert.ok(rules.includes('which only the owner decides'));
+  const guide = fs.readFileSync(path.join(root, 'GUIDE.md'), 'utf8').replace(/\r\n/g, '\n');
+  assert.ok(guide.includes('the lead writes the code only where the owner set `"leadWrites": true`'));
+});

@@ -248,3 +248,13 @@ test('covers: roles/REQ-48/auriga auriga.md headings Input, Method, Report and i
     'Do not write the code yourself',
   ]);
 });
+
+test('covers: roles/REQ-51/auriga auriga.md loads the scriba skills by their short names and looks for no old copy', () => {
+  const a = load('auriga.md');
+  const names = 'scriba-pi, scriba-opencode';
+  assert.strictEqual(a.keys.skills, names);
+  for (const name of names.split(', ')) {
+    assert.ok(fs.existsSync(path.join(__dirname, '..', 'skills', name, 'SKILL.md')));
+  }
+  CONTAINS(a.body, ["Never look for a skill's file under", 'also when the prompt gives another one']);
+});
