@@ -94,7 +94,7 @@ test('covers: method/REQ-51/work work skill stops when the scriba does not start
   let end = lines.findIndex((l, i) => i > start && l.startsWith('## '));
   if (end === -1) end = lines.length;
   const body = lines.slice(start + 1, end).join('\n');
-  for (const s of ['the piece stops', 'not through Bash either', 'Fix the scriba', 'Use another scriba', 'Let the lead write in this project', 'Never set `leadWrites` without that yes']) {
+  for (const s of ['the piece stops', 'not through Bash either', 'Fix the scriba', 'Use another scriba', 'Let the lead write in this project', 'Never set `leadWrites` without that yes', 'Where the owner already set `"leadWrites": true`, write the code']) {
     assert.ok(body.includes(s), 'section mentions ' + s);
   }
   assert.ok(!body.includes('write the code in this session'), 'section does not allow writing in this session');
@@ -118,4 +118,5 @@ test('covers: method/REQ-51/docs no document says the lead or the session writes
   }
   const rules = fs.readFileSync(path.join(plugin, 'RULES.md'), 'utf8').replace(/\r\n/g, '\n');
   assert.ok(rules.includes('A scriba that does not start stops the piece too'));
+  assert.ok(rules.includes('unless `.augur/config.json` already says `"leadWrites": true`'));
 });

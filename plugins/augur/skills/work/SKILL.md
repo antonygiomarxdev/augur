@@ -37,7 +37,7 @@ Augur does not choose the scriba: the project does. Augur ships scriba skills fo
 
 1. **Pick the scriba.** Read `.augur/config.json` and `.augur/scriba.md`. No `scriba` set: see which scriba CLIs are installed (`pi --version`, `opencode --version`, any `scriba-*` project skill), propose one to the owner with what `scriba.md` says, and save it to the config only after the owner says yes. The owner changes scriba or model by saying so: update the config.
 2. **Split into pieces.** One piece per spec: with Scriptorium, the approved small spec (its quoted rows, its Files table, its done command); without it, a part of the approved brief. The spec must be complete and short; a spec too big or too vague for one scriba run is split into smaller specs in Scriptorium, not patched with text in the prompt. No two running pieces share a file.
-3. **Delegate each piece** to one `augur:auriga` subagent, in the background. Its prompt carries the piece's goal, its rows or spec path, the files it may change, the check, the repo root and the round command from the scriba's skill with the model filled in. Independent pieces start at once. Tell the auriga that a hook refusal is a stop, never a path to get around.
+3. **Delegate each piece** to one `augur:auriga` subagent, in the background. Its prompt carries the piece's goal, its rows or spec path, the files it may change, the check, the repo root, the scriba and the model. The auriga already has the round command of `scriba-pi` and `scriba-opencode`; for another scriba, add the command from its skill. Independent pieces start at once. Tell the auriga that a hook refusal is a stop, never a path to get around.
 4. **Stay free.** While aurigae run, the lead answers the owner and does other work. It reads each auriga's report when it lands. A report that says `GAP` goes to "When the text has a gap", below.
 5. **Read the diff.** `git diff --stat`, then the changed lines. Check the line endings did not change (`git diff --ignore-cr-at-eol --stat` must match), and that no file outside the piece changed.
 6. **Rerun the check** from the brief, or the spec's done command, and paste its output. A report is a claim until the lead reruns it. Failing: send the failure back to the same auriga for another round. After 3 rounds that do not converge, bring it to the owner with what failed in each round; with `"leadWrites": true` you may write it yourself instead. When the cause is the spec or the brief it is a gap, and nobody writes it.
@@ -70,10 +70,10 @@ The check's output, the scriba and model, its cost, the rounds, the aurigae used
 
 ## When the scriba fails
 
-The scriba is missing, not logged in, or fails for a reason other than the code: the piece stops. Nobody writes its code in the scriba's place, not through Bash either. Tell the owner, in a line that starts with `Augur:`, the error and what fixes it (for pi without a key, `opencode-console login`). Then give the choices, each with what it implies:
+The scriba is missing, not logged in, or fails for a reason other than the code. Where the owner already set `"leadWrites": true`, write the code and say so with an `Augur:` line. Everywhere else the piece stops, and nobody writes its code in the scriba's place, not through Bash either. Tell the owner, in a line that starts with `Augur:`, the error and what fixes it (for pi without a key, `opencode-console login`). Then give the choices, each with what it implies:
 
 - **Fix the scriba.** The piece waits, and goes on as it was planned.
 - **Use another scriba** that is installed. The project's `scriba` and `model` change for the pieces that follow too.
 - **Let the lead write in this project.** The work goes on now, on the lead's own model, which costs more. The owner's yes sets `"leadWrites": true` in `.augur/config.json`, and it stays until the owner takes it off.
 
-Never set `leadWrites` without that yes. Where it is already set, write the code and say so with an `Augur:` line. Log the failed run in `.augur/scriba.md`.
+Never set `leadWrites` without that yes. Log the failed run in `.augur/scriba.md`.

@@ -256,5 +256,5 @@ test('covers: roles/REQ-51/auriga auriga.md loads the scriba skills by their sho
   for (const name of names.split(', ')) {
     assert.ok(fs.existsSync(path.join(__dirname, '..', 'skills', name, 'SKILL.md')));
   }
-  CONTAINS(a.body, ["Never look for a skill's file under", 'When the prompt gives one, it wins']);
+  CONTAINS(a.body, ["Never look for a skill's file under", 'also when the prompt gives another one']);
 });
