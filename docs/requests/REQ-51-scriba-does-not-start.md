@@ -48,4 +48,5 @@ Short path: `GUIDE.md`
 Short path: `ONBOARDING.md`
 Short path: `.changeset/scriba-does-not-start.md`
 Short path: `.changeset/scriba-skill-wins.md`
+Short path: `.changeset/pin-scriba-texts.md`
 Short path: `.augur/scriba.md`
