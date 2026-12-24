@@ -49,4 +49,5 @@ Short path: `docs/CHECKS.md`
 Short path: `docs/retro/RETRO.md`
 Short path: `docs/retro/rule-ledger.md`
 Short path: `.changeset/brief-steps-aside.md`
+Short path: `.changeset/brief-fallback-in-rules.md`
 Short path: `.augur/scriba.md`

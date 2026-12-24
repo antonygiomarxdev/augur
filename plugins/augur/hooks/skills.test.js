@@ -47,6 +47,7 @@ test('covers: method/REQ-47/rules RULES.md says Scriptorium replaces the brief',
   const rules = fs.readFileSync(path.join(plugin, 'RULES.md'), 'utf8').replace(/\r\n/g, '\n');
   assert.ok(rules.includes('.scriptorium/config.json'));
   assert.ok(rules.includes('scriptorium:request'));
+  assert.ok(rules.includes('not installed'));
 });
 
 test('covers: method/REQ-47/work work skill starts from an approved spec', () => {
