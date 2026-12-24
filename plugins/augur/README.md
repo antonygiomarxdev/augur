@@ -19,7 +19,7 @@ It injects the rules at session start and blocks merging unless you allow it.
 | `augur:work` | The lead delegates each piece to `augur:auriga`, which drives the project's scriba, a headless coding CLI that writes the code |
 | `augur:auriga` | A Sonnet subagent that drives the scriba for one piece, runs the check and reports. On a gap in the spec it stops and says so. Does not commit |
 | `augur:scriba-pi`, `augur:scriba-opencode` | How to run one round of pi or opencode headless, read its cost and tell when it failed |
-| `augur:lector` | A fresh, read-only reading of each built piece against its spec: what the code chose where the spec is silent, and what it misses. Finds a wrong value the tests repeat |
+| `augur:lector` | A fresh, read-only reading of each built piece against its spec: what the code chose where the spec is silent, and what it misses. Finds a wrong value the tests repeat. Pinned to `claude-sonnet-5-6`, not the alias `sonnet`; not tested on Bedrock, Google Cloud or Foundry |
 | `augur:censor` | A fresh review of a pushed head, never by the author. Returns PASS or FAIL, each finding citing a row or a failed gate |
 
 When a step fails or does not fit, the session reports a line that starts with `Augur:`. When Augur itself is the cause, it also drafts a [field report](../../.github/ISSUE_TEMPLATE/field-report.yml) for the owner to publish.

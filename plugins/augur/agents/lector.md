@@ -1,7 +1,7 @@
 ---
 name: lector
 description: Fresh read of one built piece against its approved spec or brief, by an agent that did not write it. The lead runs it on every piece once the check passes. Lists what the code chose where the text is silent (CHOICE) and what the text asks for and the code does not do (MISS). Edits and runs nothing.
-model: sonnet
+model: claude-sonnet-5-6
 effort: medium
 tools: Read, Grep, Glob
 ---

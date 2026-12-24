@@ -213,10 +213,10 @@ test('covers: method/REQ-44/agents agents skill holds its three rules', () => {
 
 // ---- roles REQ-48 lector and auriga ----
 
-test('covers: roles/REQ-48/lector lector.md is a Sonnet agent named "lector" with effort medium, tools Read, Grep, Glob and no hooks, mcpServers or permissionMode', () => {
+test('covers: roles/REQ-48/lector lector.md is pinned to claude-sonnet-5-6 and named "lector" with effort medium, tools Read, Grep, Glob and no hooks, mcpServers or permissionMode', () => {
   const a = load('lector.md');
   assert.strictEqual(a.name, 'lector');
-  assert.strictEqual(a.model, 'sonnet');
+  assert.strictEqual(a.model, 'claude-sonnet-5-6');
   assert.strictEqual(a.keys.effort, 'medium');
   assert.deepStrictEqual(a.tools, ['Read', 'Grep', 'Glob']);
   NO_KEYS(a);
