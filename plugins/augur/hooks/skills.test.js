@@ -62,7 +62,7 @@ test('covers: method/REQ-48/work work skill checks each piece and stops at a gap
   const text = fs.readFileSync(path.join(plugin, 'skills', 'work', 'SKILL.md'), 'utf8').replace(/\r\n/g, '\n');
   const m = text.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
   assert.ok(m, 'no frontmatter');
-  for (const s of ['augur:lector', 'On every piece', 'Nobody writes code for it', 'the owner approves it again', 'A real gap stops the piece.', 'These rounds count toward the 3 of step 6', 'Two rows that disagree and a name the code does not have are never that case']) {
+  for (const s of ['augur:lector', 'On every piece', 'Nobody writes code for it', 'the owner approves it again', 'A real gap stops the piece.', 'These rounds count toward the 3 of step 6', 'no way to build it loses or exposes data or costs money', 'Two rows that disagree and a name the code does not have are never minor', 'In doubt, it is not minor.', "Anything else is the owner's to settle, not yours."]) {
     assert.ok(m[2].includes(s), 'body mentions ' + s);
   }
   assert.match(m[2], /^## When the text has a gap$/m);
