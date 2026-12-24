@@ -27,6 +27,8 @@ On three specs with a planted gap, the auriga of 2.4 built 4 of 9 in silence. A 
 ## Check
 `node --test plugins/augur/hooks/*.test.js plugins/augur/agents/*.test.js` prints `fail 0`, and `check.ts status` passes. Live, with the files as shipped: `augur:lector` names the wrong value or the planted gap in 4 of 4 known diffs; and a lead asked to build the spec with two contradicting rows commits no code for them and brings the owner the question, in 3 of 3 sessions.
 
+The last count was not met: 9 of 9 sessions committed no code for them, and 7 of 9 brought that question, 2 of 3 on the final text (the other two stopped on other gaps of the same spec). The owner accepted shipping it so on 2026-12-24: "Si" to "¿Mezclo el PR 77?", told that some gap will slip through.
+
 ## Out of scope
 A third outcome for the censor: the lector already reports what a spec leaves open. Named mutants. The review of documents before the owner's yes, which is Scriptorium's. What a lead does through Bash in place of delegating.
 
