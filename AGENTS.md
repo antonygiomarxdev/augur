@@ -11,7 +11,7 @@ The rules are **injected by the `augur` plugin** from `plugins/augur/RULES.md`. 
 |---|---|
 | `docs/` | The Scriptorium chain: `PRODUCT.md`, `DECISIONS.md`, `CHECKS.md`, `INVARIANTS.md`, `GLOSSARY.md`, `CROSS-CUTTING.md`, and one folder per slice with `specs/` |
 | `docs/requests/` | One request per change, with who asked and what they said |
-| `plugins/augur/` | The core: rules text, hooks, skills `brief` and `work`, agents `auriga` and `censor` |
+| `plugins/augur/` | The core: rules text, hooks, skills `brief` and `work`, agents `auriga`, `lector` and `censor` |
 | `plugins/cohors/` | Agent teams, only when milites must talk: skill `team` |
 | `plugins/memoria/` | Lessons and probes: skills `reflect` and `probe`, agents `annalis` and `iudex` |
 | `tools/` | Repo checks |
