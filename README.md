@@ -23,14 +23,14 @@ Augur is a set of Claude Code plugins. The lead delegates each piece to a Sonnet
 flowchart LR
   B["1. Brief: Opus and the owner"] --> W["2. Work: subagents drive a scriba"]
   W --> C["3. Check: run it, paste the output"]
-  C --> R["4. Review: scaled by risk"]
+  C --> R["4. Review: a fresh reading, then by risk"]
   R --> L["5. Learn: reflect and probe"]
 ```
 
 1. **Brief.** Opus refines the brief with you until you approve it: the goal, what must be true, the files, the check, what is out of scope.
-2. **Work.** The lead delegates each piece to a Sonnet subagent (`augur:auriga`) that drives a cheap scriba, a headless coding CLI the project chose (pi, opencode or your own), which writes the code. The lead plans, reruns the check, reviews and commits, and stays free for you.
+2. **Work.** The lead delegates each piece to a Sonnet subagent (`augur:auriga`) that drives a cheap scriba, a headless coding CLI the project chose (pi, opencode or your own), which writes the code. The lead plans, reruns the check, reviews and commits, and stays free for you. A gap in what you approved stops the piece and comes back to you: nobody guesses.
 3. **Check.** The lead reruns the brief's check and pastes its output. A report is a claim until a command proves it.
-4. **Review.** Scaled by risk. Low risk: the lead reruns the check. Shared code, security, data or a public interface: a fresh censor that did not write the code.
+4. **Review.** A fresh lector reads every piece against what you approved. Then it scales by risk. Low risk: the lead reruns the check. Shared code, security, data or a public interface: also a fresh censor that did not write the code.
 5. **Learn.** A run that showed a rule wrong leaves at most one lesson. A rule changes only after a blind probe.
 
 When a step fails or does not fit, the session tells you in one line that starts with `Augur:`.
@@ -53,7 +53,7 @@ Milites are generic: no fixed roles. Which skill to take at each step is in [the
 
 | Plugin | What it does | Where |
 | --- | --- | --- |
-| **augur** | The core. Injects the rules at session start, blocks merging unless you allow it. Skills `brief` and `work`, agent `censor` | [`plugins/augur/`](plugins/augur) |
+| **augur** | The core. Injects the rules at session start, blocks merging unless you allow it. Skills `brief` and `work`, agents `auriga`, `lector` and `censor` | [`plugins/augur/`](plugins/augur) |
 | **cohors** | Optional. The skill `team`: generic milites, only when a team pays | [`plugins/cohors/`](plugins/cohors) |
 | **memoria** | Optional. Lessons from each run and blind probes of rule changes | [`plugins/memoria/`](plugins/memoria) |
 

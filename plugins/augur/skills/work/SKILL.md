@@ -1,6 +1,6 @@
 ---
 name: work
-description: Use after the owner approved a brief or, with Scriptorium, an approved spec, to do the work - the lead delegates each piece to a Sonnet subagent (augur:auriga) that drives a cheap headless scriba the project chose, then the lead reruns the check and reviews by risk. The default way to get code written.
+description: Use after the owner approved a brief or, with Scriptorium, an approved spec, to do the work - the lead delegates each piece to a Sonnet subagent (augur:auriga) that drives a cheap headless scriba the project chose, then the lead reruns the check, a fresh augur:lector reads the diff against the spec, and the review scales by risk. The default way to get code written.
 ---
 
 # Work (Augur step 2)
@@ -12,7 +12,7 @@ The lead delegates. It plans, reviews and commits; a Sonnet subagent (`augur:aur
 - **Plan with Opus.** The brief (goal, rows, spec) is refined with the owner on Opus (`augur:brief`). With Scriptorium, the approved spec takes its place.
 - **Lead delegates.** Once the owner approved the brief or the spec, the lead splits it into pieces and spawns one `augur:auriga` subagent per piece (Sonnet). Independent pieces on disjoint files run in parallel.
 - **The lead does not write the code and does not drive the scriba itself.** The auriga drives the scriba, in its own context. The lead writes code only as the fallback below, and says so with an `Augur:` line.
-- **Other shapes:** one subagent for a focused task where only the result matters, such as a fresh review (`augur:censor`) or a search across many files; `cohors:team` only when milites must talk while they work.
+- **Other shapes:** one subagent for a focused task where only the result matters, such as a reading (`augur:lector`), a fresh review (`augur:censor`) or a search across many files; `cohors:team` only when milites must talk while they work.
 
 Augur does not choose the scriba: the project does. Augur ships scriba skills for the ones it knows (`augur:scriba-pi`, `augur:scriba-opencode`); a project adds its own as a project skill named `scriba-<name>` in `.claude/skills/`, and it wins over Augur's skill of the same name.
 
@@ -38,14 +38,29 @@ Augur does not choose the scriba: the project does. Augur ships scriba skills fo
 1. **Pick the scriba.** Read `.augur/config.json` and `.augur/scriba.md`. No `scriba` set: see which scriba CLIs are installed (`pi --version`, `opencode --version`, any `scriba-*` project skill), propose one to the owner with what `scriba.md` says, and save it to the config only after the owner says yes. The owner changes scriba or model by saying so: update the config.
 2. **Split into pieces.** One piece per spec: with Scriptorium, the approved small spec (its quoted rows, its Files table, its done command); without it, a part of the approved brief. The spec must be complete and short; a spec too big or too vague for one scriba run is split into smaller specs in Scriptorium, not patched with text in the prompt. No two running pieces share a file.
 3. **Delegate each piece** to one `augur:auriga` subagent, in the background. Its prompt carries the piece's goal, its rows or spec path, the files it may change, the check, the repo root and the round command from the scriba's skill with the model filled in. Independent pieces start at once. Tell the auriga that a hook refusal is a stop, never a path to get around.
-4. **Stay free.** While aurigae run, the lead answers the owner and does other work. It reads each auriga's report when it lands.
+4. **Stay free.** While aurigae run, the lead answers the owner and does other work. It reads each auriga's report when it lands. A report that says `GAP` goes to "When the text has a gap", below.
 5. **Read the diff.** `git diff --stat`, then the changed lines. Check the line endings did not change (`git diff --ignore-cr-at-eol --stat` must match), and that no file outside the piece changed.
-6. **Rerun the check** from the brief, or the spec's done command, and paste its output. A report is a claim until the lead reruns it. Failing: send the failure back to the same auriga for another round. After 3 rounds that do not converge, write it yourself or bring it to the owner.
-7. **Review by risk.**
-   - Low risk (one module, covered by tests): your own rerun of the check is the review.
+6. **Rerun the check** from the brief, or the spec's done command, and paste its output. A report is a claim until the lead reruns it. Failing: send the failure back to the same auriga for another round. After 3 rounds that do not converge, write it yourself or bring it to the owner; when the cause is the spec or the brief it is a gap, and you do not write it either.
+7. **Have it read.** On every piece, once the check passes. Write the piece's diff to a file outside the repo, new files included (`git add -N <new files>`, then `git diff -- <the piece's files> > <file>`), and spawn `augur:lector` with the spec's path (without a spec, a file with the approved brief), the diff's path and the repo root. A finding is a claim: check it against the text and the code before you act on it.
+   - `MISS` that holds: back to the same auriga as another round, then one new reading.
+   - `CHOICE` the owner would meet in normal use: a gap, below.
+   - Any other `CHOICE`: one line in your report to the owner. It does not stop the piece.
+   A clean reading lowers the risk; it does not prove there is no gap.
+8. **Review by risk.**
+   - Low risk (one module, covered by tests): your own rerun of the check and the reading are the review.
    - Shared code, security, data, a public interface or a migration: spawn `augur:censor`, who did not write the code.
-8. **Log the run:** one line in `.augur/scriba.md` for every scriba run the aurigae report, in the format above. Aurigae never write `.augur/`. With Scriptorium, when `asked` is yes or the result failed, also run `/scriptorium:feedback` (Scriptorium 0.17.0 and later): it writes the R-n row in `docs/metrics/rework.md` (change = the spec id, and the cause from its list) and, only when the gap is in Scriptorium itself, drafts an issue the owner approves before it is published. With an older Scriptorium, write the row by hand.
-9. **Commit** one commit per verified piece. Merge only as `.augur/config.json` allows.
+9. **Log the run:** one line in `.augur/scriba.md` for every scriba run the aurigae report, in the format above. Aurigae never write `.augur/`. With Scriptorium, when `asked` is yes or the result failed, also run `/scriptorium:feedback` (Scriptorium 0.17.0 and later): it writes the R-n row in `docs/metrics/rework.md` (change = the spec id, and the cause from its list) and, only when the gap is in Scriptorium itself, drafts an issue the owner approves before it is published. With an older Scriptorium, write the row by hand.
+10. **Commit** one commit per verified piece. Merge only as `.augur/config.json` allows.
+
+## When the text has a gap
+
+A gap is a case the approved spec or brief leaves open, two rows that ask for different results, or a name the code does not have, where two builders would differ and the owner would notice. An auriga reports it as `GAP`; a lector as a `CHOICE`.
+
+1. **Check it** against the words of the text and the code it names. When the text settles it, or the code leaves only one way to build it, send the piece back to the auriga and quote what settles it. Nothing to quote: it is the owner's to settle, not yours.
+2. **A real gap stops the piece.** Nobody writes code for it: no other round, and not you. Code already written for it is not committed. Pieces that do not depend on it go on.
+3. **Ask the owner:** the words of the text, the case, each option with what it implies, and your recommendation.
+4. **Correct the text first.** With Scriptorium, through the skill that owns the document (`scriptorium:spec`, `scriptorium:frd`), and the owner approves it again. Without it, in the brief, with the owner's yes. Then delegate the piece again.
+5. **Log it** with `asked: yes` and the result `GAP`.
 
 ## Report to the owner
 

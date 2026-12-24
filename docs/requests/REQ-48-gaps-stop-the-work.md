@@ -1,0 +1,51 @@
+# REQ-48: A gap in the approved text stops the work, and a fresh reader reads every piece
+
+Status: Accepted
+
+## Summary
+An approved spec or brief can have a gap. Today the build guesses, the tests pass and the report does not say it. The auriga stops on a gap, and a new read-only agent, the lector, reads every piece against its spec after the check passes.
+
+Last change: 2026-12-24, accepted by the owner
+## Who asked and when
+The owner, 2026-12-24, after the measurement of RC-9 and RC-10, with four options and what each implies.
+
+## What they said
+> "Dale"
+
+The answer to "¿Vamos con la A?": the stop rule and the reader, the reader on every piece.
+
+## The problem behind it
+On three specs with a planted gap, the auriga of 2.4 built 4 of 9 in silence. A value invented in the code and repeated in its test passes every test, because the same scriba wrote both.
+
+## Must be true
+- The auriga reads the spec against the code first. On a gap it changes no file and reports `GAP`. Its report starts with `DONE`, `GAP` or `FAILED`, names the test of each row, and lists every choice the spec does not state.
+- `augur:lector` exists: Sonnet, medium effort, only Read, Grep and Glob. The lead runs it on every piece once the check passes.
+- On a real gap nobody writes code, the lead included. The text is corrected and the owner approves it again.
+- What the code misses goes back to the auriga without the owner. Of the open choices, the owner gets those they would meet in normal use; the rest are noted in the report.
+- Review by risk stays, after the reading.
+
+## Check
+`node --test plugins/augur/hooks/*.test.js plugins/augur/agents/*.test.js` prints `fail 0`, and `check.ts status` passes. Live, with the files as shipped: `augur:lector` names the wrong value or the planted gap in 4 of 4 known diffs; and a lead asked to build the spec with two contradicting rows commits no code for them and brings the owner the question, in 3 of 3 sessions.
+
+## Out of scope
+A third outcome for the censor: the lector already reports what a spec leaves open. Named mutants. The review of documents before the owner's yes, which is Scriptorium's. What a lead does through Bash in place of delegating.
+
+## Files
+Short path: `docs/requests/REQ-48-gaps-stop-the-work.md`
+Short path: `docs/DECISIONS.md`
+Short path: `docs/GLOSSARY.md`
+Short path: `docs/PRODUCT.md`
+Short path: `docs/retro/rule-ledger.md`
+Short path: `plugins/augur/agents/auriga.md`
+Short path: `plugins/augur/agents/lector.md`
+Short path: `plugins/augur/agents/agents.test.js`
+Short path: `plugins/augur/skills/work/SKILL.md`
+Short path: `plugins/augur/hooks/skills.test.js`
+Short path: `plugins/augur/RULES.md`
+Short path: `plugins/augur/README.md`
+Short path: `README.md`
+Short path: `ONBOARDING.md`
+Short path: `GUIDE.md`
+Short path: `AGENTS.md`
+Short path: `.changeset/gaps-stop-the-work.md`
+Short path: `.augur/scriba.md`
