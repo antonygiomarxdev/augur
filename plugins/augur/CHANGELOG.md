@@ -1,5 +1,23 @@
 # puppet-teams
 
+## 2.6.0
+
+### Minor Changes
+
+- 8b0a04f: In a project with Scriptorium, `augur:brief` steps aside for `scriptorium:request` and its chain, so the owner approves once. The reminder added to each work prompt is removed (REQ-47).
+- eed1afc: A gap in an approved spec or brief stops the piece: `augur:auriga` reports `GAP` and changes nothing, and nobody writes code for it until the owner approves the corrected text. A new read-only agent, `augur:lector`, reads every piece against its spec once the check passes, and finds what tests written by the same hand cannot (REQ-48).
+- 3ed2f4d: A scriba that does not start stops the piece: the lead tells the owner the error and the choices, and writes code only where the owner set `"leadWrites": true`. The auriga starts with the scriba's skill in its context, so it no longer reads an old copy (REQ-51).
+
+### Patch Changes
+
+- 59731a5: The rules say what to do when a project has Scriptorium but its skills are not installed: say so and use the brief. `augur:work` names the approved spec beside the brief (REQ-47).
+- 7a56120: `augur:lector` is pinned to `claude-sonnet-5-6`. The alias `sonnet` can give an older Sonnet, and with 5.5 the lector named a gap built in silence in 1 of 21 readings, against 10 of 12 with 5.6 (REQ-48). Not tested on Bedrock, Google Cloud or Foundry, where that id may not exist.
+- c6d8c63: `augur:work` defines a minor open case once: the owner would not meet it in normal use, and no way to build it loses or exposes data or costs money. Only a minor case is settled by the lead, as one more row in the auriga's prompt; everything else goes to the owner (REQ-48).
+- e2628cf: `augur:scriba-pi` finds `opencode-console` in its install folder when it is not on the `PATH` (REQ-46).
+- 0fdac5e: The guide says to add nothing to `develop` while a release pull request is open (REQ-43).
+- d6ef286: Where the owner already set `"leadWrites": true`, the rules and `augur:work` agree: the lead writes and says so. The auriga follows the scriba skill in its context, so a project's own skill wins (REQ-51).
+- b6da0e8: In `augur:work`, the rounds that fix what the lector found count toward the limit of 3 (REQ-48).
+
 ## 2.5.0
 
 ### Minor Changes
