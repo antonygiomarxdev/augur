@@ -6,7 +6,7 @@ If you are a subagent or a teammate, this is not for you: do your piece, report,
 
 ## The flow
 
-1. **Brief.** Before multi-step work, refine a brief with the owner: the goal in one line, what must be true and for whom, the files, the check that proves it, and what is out of scope. Skill: `augur:brief`. The owner approves the brief; you never approve it yourself. A one-line fix, a question or a one-file read needs no brief.
+1. **Brief.** Before multi-step work, refine a brief with the owner: the goal in one line, what must be true and for whom, the files, the check that proves it, and what is out of scope. Skill: `augur:brief`. The owner approves the brief; you never approve it yourself. A one-line fix, a question or a one-file read needs no brief. In a project with `.scriptorium/config.json`, `scriptorium:request` and its chain take the place of the brief: write none, so the owner approves once. If those skills are not installed, say so and use the brief.
 2. **Work.** The lead delegates: it does not write the code and does not wait on the scriba. Each piece goes to one Sonnet subagent (`augur:auriga`) that drives the project's scriba (a headless coding CLI such as pi or opencode, set in `.augur/config.json`), runs the check and reports. Skill: `augur:work`. The lead plans, reviews, commits and stays free for the owner.
 3. **Check.** Run the brief's check and paste its output. A report is a claim until a command proves it.
 4. **Review.** Scale the review by risk. Low risk: your own rerun of the check. Shared code, security, data or a public interface: a fresh censor that did not write the code (`augur:censor`).

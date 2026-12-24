@@ -1,6 +1,6 @@
 ---
 name: work
-description: Use after the owner approved a brief, to do the work - the lead delegates each piece to a Sonnet subagent (augur:auriga) that drives a cheap headless scriba the project chose, then the lead reruns the check and reviews by risk. The default way to get code written.
+description: Use after the owner approved a brief or, with Scriptorium, an approved spec, to do the work - the lead delegates each piece to a Sonnet subagent (augur:auriga) that drives a cheap headless scriba the project chose, then the lead reruns the check and reviews by risk. The default way to get code written.
 ---
 
 # Work (Augur step 2)
@@ -9,8 +9,8 @@ The lead delegates. It plans, reviews and commits; a Sonnet subagent (`augur:aur
 
 ## Two phases, one lead
 
-- **Plan with Opus.** The brief (goal, rows, spec) is refined with the owner on Opus (`augur:brief`).
-- **Lead delegates.** Once the owner approved the brief, the lead splits it into pieces and spawns one `augur:auriga` subagent per piece (Sonnet). Independent pieces on disjoint files run in parallel.
+- **Plan with Opus.** The brief (goal, rows, spec) is refined with the owner on Opus (`augur:brief`). With Scriptorium, the approved spec takes its place.
+- **Lead delegates.** Once the owner approved the brief or the spec, the lead splits it into pieces and spawns one `augur:auriga` subagent per piece (Sonnet). Independent pieces on disjoint files run in parallel.
 - **The lead does not write the code and does not drive the scriba itself.** The auriga drives the scriba, in its own context. The lead writes code only as the fallback below, and says so with an `Augur:` line.
 - **Other shapes:** one subagent for a focused task where only the result matters, such as a fresh review (`augur:censor`) or a search across many files; `cohors:team` only when milites must talk while they work.
 
@@ -40,7 +40,7 @@ Augur does not choose the scriba: the project does. Augur ships scriba skills fo
 3. **Delegate each piece** to one `augur:auriga` subagent, in the background. Its prompt carries the piece's goal, its rows or spec path, the files it may change, the check, the repo root and the round command from the scriba's skill with the model filled in. Independent pieces start at once. Tell the auriga that a hook refusal is a stop, never a path to get around.
 4. **Stay free.** While aurigae run, the lead answers the owner and does other work. It reads each auriga's report when it lands.
 5. **Read the diff.** `git diff --stat`, then the changed lines. Check the line endings did not change (`git diff --ignore-cr-at-eol --stat` must match), and that no file outside the piece changed.
-6. **Rerun the check** from the brief and paste its output. A report is a claim until the lead reruns it. Failing: send the failure back to the same auriga for another round. After 3 rounds that do not converge, write it yourself or bring it to the owner.
+6. **Rerun the check** from the brief, or the spec's done command, and paste its output. A report is a claim until the lead reruns it. Failing: send the failure back to the same auriga for another round. After 3 rounds that do not converge, write it yourself or bring it to the owner.
 7. **Review by risk.**
    - Low risk (one module, covered by tests): your own rerun of the check is the review.
    - Shared code, security, data, a public interface or a migration: spawn `augur:censor`, who did not write the code.

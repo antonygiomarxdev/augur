@@ -4,19 +4,18 @@
 
 The core of Augur: an opinionated way to work with Claude Code. Agree a brief, delegate each piece to a Sonnet subagent that drives a cheap scriba the project chose, check with a command, review by risk, learn from the run.
 
-It injects the rules at session start, reminds the flow on each work prompt, and blocks merging unless you allow it.
+It injects the rules at session start and blocks merging unless you allow it.
 
 ## What it does
 
 - `SessionStart` (startup, resume, clear, compact): `hooks/inject.js` reads `RULES.md` and adds it as context. When the repo has `GUIDE.md`, the rules point to the local files; otherwise they point to the GitHub copy.
-- `UserPromptSubmit`: `hooks/remind.js` adds a short reminder of the flow to each work prompt in the main session. It never runs for a subagent or a teammate.
 - `PreToolUse`: `hooks/merge-gate.js` enforces the merge setting, below.
 
 ## Skills and agent
 
 | Name | Does |
 | --- | --- |
-| `augur:brief` | Refines a brief with the owner until the owner approves it |
+| `augur:brief` | Refines a brief with the owner until the owner approves it. With Scriptorium it steps aside for `scriptorium:request` |
 | `augur:work` | The lead delegates each piece to `augur:auriga`, which drives the project's scriba, a headless coding CLI that writes the code |
 | `augur:auriga` | A Sonnet subagent that drives the scriba for one piece, runs the check and reports. Does not commit |
 | `augur:scriba-pi`, `augur:scriba-opencode` | How to run one round of pi or opencode headless, read its cost and tell when it failed |

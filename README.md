@@ -53,7 +53,7 @@ Milites are generic: no fixed roles. Which skill to take at each step is in [the
 
 | Plugin | What it does | Where |
 | --- | --- | --- |
-| **augur** | The core. Injects the rules at session start, reminds the flow on each work prompt, blocks merging unless you allow it. Skills `brief` and `work`, agent `censor` | [`plugins/augur/`](plugins/augur) |
+| **augur** | The core. Injects the rules at session start, blocks merging unless you allow it. Skills `brief` and `work`, agent `censor` | [`plugins/augur/`](plugins/augur) |
 | **cohors** | Optional. The skill `team`: generic milites, only when a team pays | [`plugins/cohors/`](plugins/cohors) |
 | **memoria** | Optional. Lessons from each run and blind probes of rule changes | [`plugins/memoria/`](plugins/memoria) |
 
@@ -89,7 +89,7 @@ Run `/reload-plugins` after an install. Then describe a piece of work in a sessi
 
 ## With Scriptorium: what to build, then how
 
-Augur does not decide what to build. [Scriptorium](https://github.com/antonygiomarxdev/scriptorium) does: a checked chain of documents, from the product down to small approved specs. Each approved spec is a brief a cheap model can finish: rows quoted from its parent, at most 3 files, one done command. This repo writes its own documents with Scriptorium ([`docs/`](docs)).
+Augur does not decide what to build. [Scriptorium](https://github.com/antonygiomarxdev/scriptorium) does: a checked chain of documents, from the product down to small approved specs. Each approved spec is a brief a cheap model can finish: rows quoted from its parent, at most 3 files, one done command. With Scriptorium in the project, Augur asks for no brief of its own: you approve once. This repo writes its own documents with Scriptorium ([`docs/`](docs)).
 
 ## What's inside
 
