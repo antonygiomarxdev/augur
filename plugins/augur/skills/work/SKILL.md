@@ -56,7 +56,7 @@ Augur does not choose the scriba: the project does. Augur ships scriba skills fo
 
 The owner asks for a change in one place of one code file, and their message says the result. It needs no brief, and it goes to an auriga like any other piece.
 
-1. One `augur:auriga` builds it. Its text is the owner's words, copied as they are, with the file and the check.
+1. One `augur:auriga` builds it. Its text is the owner's words, copied as they are, with the file and the check, or with word that the project has no tests.
 2. Read the diff yourself against those words, in place of `augur:lector`. Steps 5, 6, 8, 9 and 10 stay as they are.
 3. The check is the project's tests. When no test covers the change, or the project has none, also try it by hand and say in your report how you tried it and what you saw. No new test is required.
 

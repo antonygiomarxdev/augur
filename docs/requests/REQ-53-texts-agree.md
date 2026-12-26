@@ -52,4 +52,5 @@ Short path: `plugins/augur/agents/lector.md`
 Short path: `plugins/augur/hooks/skills.test.js`
 Short path: `plugins/augur/hooks/kill-gate.test.js`
 Short path: `.changeset/texts-agree.md`
+Short path: `.changeset/texts-agree-notes.md`
 Short path: `.augur/scriba.md`
