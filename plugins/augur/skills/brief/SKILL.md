@@ -34,4 +34,4 @@ Then go to `augur:work`.
 
 ## Skip when
 
-A question, a one-file read or a one-line fix: no brief.
+A question, a one-file read or a one-line fix: no brief. A one-line fix in code still goes to an `augur:auriga`, as `augur:work` says in "A one-line fix".
