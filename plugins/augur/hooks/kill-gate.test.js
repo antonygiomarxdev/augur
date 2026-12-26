@@ -94,3 +94,12 @@ test('covers: kill-gate/REQ-41 the script prints the deny JSON and exits 0', () 
   assert.strictEqual(r.status, 0);
   assert.strictEqual(JSON.parse(r.stdout).hookSpecificOutput.permissionDecision, 'deny');
 });
+
+test('covers: kill-gate/REQ-41 a config that is not valid JSON still counts: the gate denies', () => {
+  const root = project('{');
+  for (const [name, command] of DENIED) {
+    const d = gate().decide(bash(command, root), {}, fs);
+    assert.ok(d && typeof d.reason === 'string', 'denied: ' + command);
+  }
+  assert.strictEqual(gate().decide(bash('kill 123', root), {}, fs), null);
+});

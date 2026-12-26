@@ -14,7 +14,7 @@ Milites are generic: each owns one piece end to end, and drives its own rounds w
 
 | Name | Does |
 | --- | --- |
-| `cohors:team` | Splits an approved brief into pieces, starts one generic miles per piece, collects each check's output, and reports why a team was used |
+| `cohors:team` | Splits an approved brief or approved specs into pieces, starts one generic miles per piece, reruns the check of every piece, has a fresh `augur:lector` read each one, and reports why a team was used |
 
 Agent teams need `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1` in your settings' `env` (see [`setup/settings.json`](../../setup/settings.json)); without it, cohors uses subagents. See also [`GUIDE.md`](../../GUIDE.md#when-a-team-pays).
 

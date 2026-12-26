@@ -34,7 +34,7 @@ The rules are short. A session follows them in this order:
 1. **Brief.** Skill `augur:brief`. Opus and you refine one page: the goal, what must be true, the files, the check, what is out of scope. You approve it; the session never approves it itself. A one-line fix or a question needs no brief. In a project with Scriptorium, its request and specs take the place of the brief.
 2. **Work.** Skill `augur:work`. The lead delegates each piece to an `augur:auriga` subagent, which drives pi; pi writes the code with a cheap model. The lead reads the diff, reruns the check and commits. When what you approved has a gap, the piece stops and you get the question.
 3. **Check.** The session pastes the check's output. A report is a claim until a command proves it.
-4. **Review.** On every piece, `augur:lector`, a fresh read-only agent, compares the code with what you approved. Low risk: the session reruns the check. Shared code, security, data or a public interface: also `augur:censor`, a fresh session that did not write the code.
+4. **Review.** On every piece, `augur:lector`, a fresh read-only agent, compares the code with what you approved; a one-line fix, the session reads itself. Low risk: the session reruns the check. Shared code, security, data or a public interface: also `augur:censor`, a fresh session that did not write the code.
 5. **Learn.** `memoria:reflect` records at most one lesson. A rule changes only after `memoria:probe`.
 
 When a step fails or something does not fit, the session reports a line that starts with `Augur:`. Read those lines: they are how the rules improve.
@@ -83,7 +83,7 @@ Commands:
 | Symptom | Cause and fix |
 | --- | --- |
 | No rules at session start | augur is not installed or not enabled: `/plugin`. |
-| The session stops and says pi did not start | pi is not on `PATH`, or has no key. The `Augur:` line gives the error. Fix it, name another scriba, or let the lead write in this project with `"leadWrites": true` in `.augur/config.json` |
+| The session stops and says pi did not start | pi is not on `PATH`, or has no key. The `Augur:` line gives the error. Fix it, name another scriba, or let the lead write, in this project with `"leadWrites": true` in `.augur/config.json`, or in one session with `AUGUR_LEAD_WRITES=1` |
 | `TaskList` does not answer in a team | `CLAUDE_CODE_ENABLE_TODO_TOOLS` is not set |
 
 Not verified yet: teammates in split panes, and macOS and Linux.

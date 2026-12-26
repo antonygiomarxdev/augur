@@ -27,15 +27,15 @@ The rules a session reads live in [`plugins/augur/RULES.md`](plugins/augur/RULES
 | --- | --- | --- |
 | 1. Brief | Opus and the owner, until the owner approves | `augur:brief` |
 | 2. Work | The lead delegates each piece to a Sonnet subagent that drives the project's scriba, a headless coding CLI | `augur:work`, `augur:auriga`, then `augur:scriba-<name>` |
-| 3. Check | The session runs the brief's check and pastes its output | |
-| 4. Review | A fresh reading of every piece, then scaled by risk | `augur:lector`, `augur:censor` |
+| 3. Check | The session runs the brief's check (a one-line fix: the project's tests, and a try by hand when none covers the change) and pastes its output | |
+| 4. Review | A fresh reading of every piece (a one-line fix, the lead reads), then scaled by risk | `augur:lector`, `augur:censor` |
 | 5. Learn | Reflect on the run, probe a rule change | `memoria:reflect`, `memoria:probe` |
 
 **Brief.** A brief is one page: the goal in one line, what must be true and for whom, the files, the check that proves it, what is out of scope, and the few decisions for the owner, each with a recommendation. Work that starts from a guess ends in rework. A one-line fix, a question or a one-file read needs no brief.
 
-**Work.** The lead plans, reruns the check, reviews and commits. Each piece goes to one `augur:auriga` subagent, which drives the scriba one round at a time, so the lead never blocks. The project picks the scriba and the model in `.augur/config.json` (`"scriba": "pi"` or `"opencode"`, or a project skill `scriba-<name>`), and `.augur/scriba.md` logs every run by spec. The scriba gets one small spec, complete and short; a spec that does not fit one run is split, not padded in the prompt. Run the scriba bare (no extensions, packages, skills or MCP servers), with stdin closed, as its skill says. A round with no output after 10 minutes is stuck: stop that one process by its PID and run it again. After 3 rounds that do not converge, or when the scriba does not start, the piece stops and the lead brings it to the owner; the lead writes the code only where the owner set `"leadWrites": true`. A gap in the approved text stops the piece in every project: nobody writes code for it, and the owner approves the corrected text first.
+**Work.** The lead plans, reruns the check, reviews and commits. Each piece goes to one `augur:auriga` subagent, which drives the scriba one round at a time, so the lead never blocks. The project picks the scriba and the model in `.augur/config.json` (`"scriba": "pi"` or `"opencode"`, or a project skill `scriba-<name>`), and `.augur/scriba.md` logs every run by spec. The scriba gets one small spec, complete and short; a spec that does not fit one run is split, not padded in the prompt. Run the scriba bare (no extensions, packages, skills or MCP servers), with stdin closed, as its skill says. A round with no output after 10 minutes is stuck: stop that one process by its PID and run it again. After 3 rounds that do not converge, or when the scriba does not start, the piece stops and the lead brings it to the owner; the lead writes the code only where the owner set `"leadWrites": true` (or, for one session, `AUGUR_LEAD_WRITES=1`). A gap in the approved text stops the piece in every project: nobody writes code for it, and the owner approves the corrected text first.
 
-**Check and review.** The check is a command with a pass or fail result. Then a fresh `augur:lector` reads the diff against the approved text, on every piece: one writer wrote the code and its tests, so a value it invented passes both. It named such a value in 9 of 9 readings, and a gap built in silence in 10 of 12, so it can miss one; a reading costs about $0.19 (RC-10). Low risk (one module, covered by tests): the session's own rerun and that reading are the review. Shared code, security, data, a public interface or a migration: also a fresh censor that did not write the code.
+**Check and review.** The check is a command with a pass or fail result. Then a fresh `augur:lector` reads the diff against the approved text, on every piece but a one-line fix: one writer wrote the code and its tests, so a value it invented passes both. It named such a value in 9 of 9 readings, and a gap built in silence in 10 of 12, so it can miss one; a reading costs about $0.19 (RC-10). Low risk (one module, covered by tests): the session's own rerun and that reading are the review. Shared code, security, data, a public interface or a migration: also a fresh censor that did not write the code.
 
 **When something does not fit.** A failed step, a skill that does not match the task, two rules that disagree: the session says so in one line that starts with `Augur:`, and goes on the safe path. Those lines feed the lessons. When the cause is Augur itself, the session also drafts a field report for the Augur repo, with no project names, and publishes it once the owner says yes: Augur feedback travels as issues, not as messages between sessions.
 
@@ -62,13 +62,14 @@ Pick the skill by the step, and the shape by the work. This is this guide's own 
 
 | The situation | Take |
 | --- | --- |
-| A question, a one-file read, a one-line fix | No skill: answer or do it |
+| A question, a one-file read | No skill: answer it |
+| A one-line fix in code | No brief: one `augur:auriga` with the owner's message as its text (`augur:work`, "A one-line fix"). With Scriptorium, a fix to behavior that has an FRD takes the `scriptorium:fix` row below |
 | Multi-step work with no approved brief or spec | `augur:brief`; in a project with `.scriptorium/config.json`, `scriptorium:request`, then its spec, and no brief |
 | An approved brief or spec, code to write | `augur:work` |
 | The approved text has a gap | No code: the question goes to the owner, the text is corrected and approved again |
 | A bug in behaviour that already has an FRD (Scriptorium) | `scriptorium:fix`, then `augur:work` |
 | CI, configuration, dependencies, a refactor (Scriptorium) | `scriptorium:ops`, then `augur:work` |
-| A piece is built and its check passes | `augur:lector`, always |
+| A piece is built and its check passes | `augur:lector`; a one-line fix, the lead reads |
 | Code is ready and touches shared code, security, data or a public interface | `augur:censor`; with Scriptorium, `scriptorium:review` |
 | A run went wrong or a rule did not fit | `memoria:reflect` |
 | A rule should change | `memoria:probe`; the rule changes only on its RC-n row |
@@ -84,7 +85,7 @@ Pick the skill by the step, and the shape by the work. This is this guide's own 
 | Are there two or more pieces on disjoint files that do not wait on each other? | **Parallel `augur:auriga` subagents** | Each owns one piece end to end and reports. They do not talk to each other. |
 | Must those milites talk to each other while they work (a shared contract, a hand-off)? | **Agent team** in the terminal (`cohors:team`) | Only a team has a shared task list and messages. Most token-heavy shape. |
 
-A subagent does not see this conversation: its prompt carries the goal, the files, the check and "report, do not commit". Whatever the shape, this session reruns one check before it commits, and says which shape it chose and why.
+A subagent does not see this conversation: its prompt carries the goal, the files, the check and "report, do not commit". Whatever the shape, this session reruns the check of every piece before it commits it, and says which shape it chose and why.
 
 ## When a team pays
 

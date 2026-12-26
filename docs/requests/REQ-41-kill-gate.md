@@ -20,7 +20,7 @@ Killing by image name ends other sessions' processes too: the owner lost Chrome 
 - Killing by PID (`taskkill /PID`, `kill 123`, `Stop-Process -Id`) is allowed.
 - It applies to the lead and to subagents: the rule is for everyone.
 - It acts only when the project root has `.augur/config.json`. Escape: `AUGUR_KILL_BY_NAME=1`.
-- Any error, bad JSON or missing config allows the call: exit 0, no output.
+- An error or a missing config allows the call: exit 0, no output. A config that is not valid JSON still counts as present, so the gate acts (corrected by REQ-53).
 - Plugin hook only: nothing is added to user settings or to any other project.
 
 ## Check

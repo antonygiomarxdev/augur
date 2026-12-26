@@ -29,8 +29,8 @@ flowchart LR
 
 1. **Brief.** Opus refines the brief with you until you approve it: the goal, what must be true, the files, the check, what is out of scope.
 2. **Work.** The lead delegates each piece to a Sonnet subagent (`augur:auriga`) that drives a cheap scriba, a headless coding CLI the project chose (pi, opencode or your own), which writes the code. The lead plans, reruns the check, reviews and commits, and stays free for you. A gap in what you approved stops the piece and comes back to you: nobody guesses.
-3. **Check.** The lead reruns the brief's check and pastes its output. A report is a claim until a command proves it.
-4. **Review.** A fresh lector reads every piece against what you approved. Then it scales by risk. Low risk: the lead reruns the check. Shared code, security, data or a public interface: also a fresh censor that did not write the code.
+3. **Check.** The lead reruns the brief's check (for a one-line fix, the project's tests, and a try by hand when none covers the change) and pastes its output. A report is a claim until a command proves it.
+4. **Review.** A fresh lector reads every piece against what you approved; a one-line fix, the lead reads. Then it scales by risk. Low risk: the lead reruns the check. Shared code, security, data or a public interface: also a fresh censor that did not write the code.
 5. **Learn.** A run that showed a rule wrong leaves at most one lesson. A rule changes only after a blind probe.
 
 When a step fails or does not fit, the session tells you in one line that starts with `Augur:`.
