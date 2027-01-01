@@ -46,4 +46,5 @@ Short path: `GUIDE.md`
 Short path: `plugins/augur/README.md`
 Short path: `.changeset/worktree-cleanup.md`
 Short path: `.changeset/worktree-cleanup-review.md`
+Short path: `.changeset/worktree-cleanup-nogit.md`
 Short path: `.augur/scriba.md`

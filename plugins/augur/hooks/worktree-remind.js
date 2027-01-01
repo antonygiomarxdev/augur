@@ -5,8 +5,9 @@
 // Any failure exits 0 with no output: a session must never fail because of this hook.
 const { execFileSync } = require('child_process');
 const fs = require('fs');
+const path = require('path');
 
-const RULE = 'Augur: these worktrees have a merged PR. Remove each with `git worktree remove` from another folder; with uncommitted changes (untracked files count) or unpushed commits ask the owner first; removal deletes ignored files too, so ask when they matter; leave one an open session is using; a folder left behind is the owner\'s to delete; never --force, never delete the branch.';
+const RULE = 'Augur: these worktrees have a merged PR. Remove each with `git worktree remove` from another folder; with uncommitted changes (untracked files count) or unpushed commits ask the owner first; for one listed as not checked, look at its git status before removing; removal deletes ignored files too, so ask when they matter; leave one an open session is using; a folder left behind is the owner\'s to delete; never --force, never delete the branch.';
 const OPTS = { stdio: ['ignore', 'pipe', 'ignore'], encoding: 'utf8' };
 const GIT_TIMEOUT = 5000;
 const GH_TIMEOUT = 8000;
@@ -61,9 +62,14 @@ function report(cwd, exec = execFileSync, exists = fs.existsSync, now = Date.now
       if (!w.head || !byHead.has(w.head)) continue;
       if (w.branch && SKIP_BRANCHES.has(w.branch)) continue;
       const base = `${w.path} PR #${byHead.get(w.head)}`;
+      const dirExists = exists(w.path);
+      if (dirExists && !exists(path.join(w.path, '.git'))) {
+        lines.push(`${base} not checked`);
+        continue;
+      }
       const remaining = BUDGET - (now() - started);
       if (remaining < MIN_REMAINING) {
-        if (exists(w.path)) lines.push(`${base} not checked`);
+        if (dirExists) lines.push(`${base} not checked`);
         continue;
       }
       let status;
@@ -75,7 +81,7 @@ function report(cwd, exec = execFileSync, exists = fs.existsSync, now = Date.now
         );
       } catch (e) {
         // A registered worktree whose folder is gone is skipped; the others are listed as not checked.
-        if (exists(w.path)) lines.push(`${base} not checked`);
+        if (dirExists) lines.push(`${base} not checked`);
         continue;
       }
       const dirty = String(status || '').trim() !== '';

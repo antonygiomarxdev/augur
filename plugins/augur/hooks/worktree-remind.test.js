@@ -9,7 +9,7 @@ const hookFile = path.join(__dirname, 'worktree-remind.js');
 // Required per test, so a missing module fails each test on its own.
 const mod = () => require('./worktree-remind.js');
 
-const RULE = 'Augur: these worktrees have a merged PR. Remove each with `git worktree remove` from another folder; with uncommitted changes (untracked files count) or unpushed commits ask the owner first; removal deletes ignored files too, so ask when they matter; leave one an open session is using; a folder left behind is the owner\'s to delete; never --force, never delete the branch.';
+const RULE = 'Augur: these worktrees have a merged PR. Remove each with `git worktree remove` from another folder; with uncommitted changes (untracked files count) or unpushed commits ask the owner first; for one listed as not checked, look at its git status before removing; removal deletes ignored files too, so ask when they matter; leave one an open session is using; a folder left behind is the owner\'s to delete; never --force, never delete the branch.';
 const isStatus = (file, args) => file === 'git' && args.includes('status');
 const ASK = 'uncommitted or untracked files: ask the owner';
 
@@ -47,7 +47,7 @@ test('covers: method/REQ-54/list lists linked worktrees whose HEAD is a merged P
     throw new Error('unexpected command: ' + file + ' ' + args.join(' '));
   });
 
-  const text = mod().report(root, rec.exec);
+  const text = mod().report(root, rec.exec, () => true);
   assert.strictEqual(typeof text, 'string', 'a report is produced');
   const lines = text.split('\n');
   assert.ok(lines.includes(RULE), 'the rule is on one exact line');
@@ -88,7 +88,7 @@ test('covers: method/REQ-54/dirty marks a listed worktree with uncommitted or un
     throw new Error('unexpected command: ' + file + ' ' + args.join(' '));
   });
 
-  const text = mod().report(root, rec.exec);
+  const text = mod().report(root, rec.exec, () => true);
   assert.strictEqual(typeof text, 'string', 'a report is produced');
   const lines = text.split('\n');
   const lineFor = (w) => {
@@ -121,7 +121,7 @@ test('covers: method/REQ-54/never never lists the main worktree or one on main, 
     throw new Error('unexpected command: ' + file + ' ' + args.join(' '));
   });
 
-  const text = mod().report(root, rec.exec);
+  const text = mod().report(root, rec.exec, () => true);
   assert.strictEqual(typeof text, 'string', 'a report is produced');
   const lines = text.split('\n');
   for (const excluded of [main, onMain, onMaster, onDevelop]) {
@@ -148,7 +148,7 @@ test('covers: method/REQ-54/readonly only runs git worktree list, gh pr list and
     throw new Error('unexpected command: ' + file + ' ' + args.join(' '));
   });
 
-  const text = mod().report(root, rec.exec);
+  const text = mod().report(root, rec.exec, () => true);
   assert.strictEqual(typeof text, 'string', 'a report is produced');
   const commands = rec.calls.map((c) => `${c.file} ${c.args.join(' ')}`);
   assert.deepStrictEqual(commands, [
@@ -164,7 +164,7 @@ test('covers: method/REQ-54/silent returns null and the hook exits 0 silently on
   const linked = { path: '/worktrees/feature', head: '2222222', branch: 'refs/heads/feature' };
   const report = mod().report;
 
-  const silent = (label, handler, exists) => {
+  const silent = (label, handler, exists = () => true) => {
     const rec = recorder(handler);
     assert.strictEqual(report(root, rec.exec, exists), null, label);
     return rec;
@@ -248,7 +248,8 @@ test('covers: method/REQ-54/gone skips a registered worktree whose folder is gon
     throw new Error('unexpected command: ' + file + ' ' + args.join(' '));
   });
 
-  const text = report(root, rec.exec, (p) => p !== gone.path);
+  const exists = (p) => p !== gone.path && p !== path.join(gone.path, '.git');
+  const text = report(root, rec.exec, exists);
   assert.strictEqual(typeof text, 'string', 'a report is produced');
   const lines = text.split('\n');
   const presentLine = lines.find((l) => l.includes(present.path));
@@ -262,7 +263,7 @@ test('covers: method/REQ-54/gone skips a registered worktree whose folder is gon
     if (isStatus(file, args)) throw new Error('fatal: cannot change to ' + gone.path);
     throw new Error('unexpected command: ' + file + ' ' + args.join(' '));
   });
-  assert.strictEqual(report(root, onlyGone.exec, (p) => p !== gone.path), null, 'only a gone candidate means silence');
+  assert.strictEqual(report(root, onlyGone.exec, exists), null, 'only a gone candidate means silence');
 });
 
 test('covers: method/REQ-54/timeout cuts the gh call at 8000 ms and runs it in the session cwd', () => {
@@ -276,7 +277,7 @@ test('covers: method/REQ-54/timeout cuts the gh call at 8000 ms and runs it in t
     throw new Error('unexpected command: ' + file + ' ' + args.join(' '));
   });
 
-  const text = mod().report(root, rec.exec);
+  const text = mod().report(root, rec.exec, () => true);
   assert.strictEqual(typeof text, 'string', 'a report is produced');
 
   const gh = rec.calls.find((c) => c.file === 'gh');
@@ -356,6 +357,46 @@ test('covers: method/REQ-54/unchecked lists failing and timed out git status wor
   assert.deepStrictEqual(statusCwds, [failing.path, timingOut.path, clean.path, dirty.path].sort(), 'status runs for each listed worktree');
 });
 
+test('covers: method/REQ-54/nogit lists a worktree whose folder has no .git file as not checked without running git status', () => {
+  const root = '/repo';
+  const main = { path: '/repo', head: '1111111', branch: 'refs/heads/main' };
+  const noGit = { path: '/worktrees/no-git', head: '2222222', branch: 'refs/heads/no-git' };
+  const dirty = { path: '/worktrees/dirty', head: '3333333', branch: 'refs/heads/dirty' };
+  const rec = recorder((file, args, options) => {
+    if (file === 'git' && args[0] === 'worktree') return porcelain([main, noGit, dirty]);
+    if (file === 'gh') return merged([[21, noGit.head], [22, dirty.head]]);
+    if (isStatus(file, args)) {
+      if (options.cwd === dirty.path) return '?? new.txt\n';
+      return '';
+    }
+    throw new Error('unexpected command: ' + file + ' ' + args.join(' '));
+  });
+  const exists = (p) => p !== path.join(noGit.path, '.git');
+
+  const text = mod().report(root, rec.exec, exists);
+  assert.strictEqual(typeof text, 'string', 'a report is produced');
+  const lines = text.split('\n');
+  assert.ok(lines.includes(RULE), 'the rule is on one exact line');
+
+  const noGitLine = lines.find((l) => l.includes(noGit.path));
+  assert.ok(noGitLine, 'the worktree without a .git file is listed');
+  assert.ok(noGitLine.includes('PR #21'), 'it keeps its PR number');
+  assert.ok(noGitLine.includes('not checked'), 'a worktree whose folder has no .git file is listed as not checked');
+  assert.ok(lines[1] === noGitLine, 'it is the first listed worktree');
+
+  const statusCwds = rec.calls
+    .filter((c) => isStatus(c.file, c.args))
+    .map((c) => c.options.cwd);
+  assert.ok(!statusCwds.includes(noGit.path), 'no git status ran for the worktree without .git');
+  assert.deepStrictEqual(statusCwds, [dirty.path], 'status runs only for the worktree with a .git file');
+
+  const dirtyLine = lines.find((l) => l.includes(dirty.path));
+  assert.ok(dirtyLine, 'the dirty worktree is listed');
+  assert.ok(dirtyLine.includes('PR #22'), 'it keeps its PR number');
+  assert.ok(dirtyLine.includes(ASK), 'it is marked as having uncommitted or untracked files');
+  assert.ok(!dirtyLine.includes('not checked'), 'it is checked');
+});
+
 test('covers: method/REQ-54/budget caps status timeouts at the time left and lists remaining candidates as not checked', () => {
   const root = '/repo';
   const main = { path: '/repo', head: '1111111', branch: 'refs/heads/main' };
@@ -391,7 +432,8 @@ test('covers: method/REQ-54/budget caps status timeouts at the time left and lis
     throw new Error('unexpected command: ' + file + ' ' + args.join(' '));
   });
 
-  const text = mod().report(root, rec.exec, (p) => p !== remainingGone.path, now);
+  const exists = (p) => p !== remainingGone.path && p !== path.join(remainingGone.path, '.git');
+  const text = mod().report(root, rec.exec, exists, now);
   assert.strictEqual(typeof text, 'string', 'a report is produced');
   const lines = text.split('\n');
   assert.ok(lines.includes(RULE), 'the rule is on one exact line');
@@ -466,6 +508,7 @@ test('covers: method/REQ-54/run reads the cwd from stdin and prints SessionStart
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'pt-worktree-remind-run-'));
   const featurePath = path.join(root, 'feature');
   fs.mkdirSync(featurePath);
+  fs.writeFileSync(path.join(featurePath, '.git'), 'gitdir: /nonexistent\n');
   try {
     const listOut = porcelain([
       { path: root, head: '1111111', branch: 'refs/heads/main' },
