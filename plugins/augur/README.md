@@ -9,6 +9,7 @@ It injects the rules at session start and blocks merging unless you allow it.
 ## What it does
 
 - `SessionStart` (startup, resume, clear, compact): `hooks/inject.js` reads `RULES.md` and adds it as context. When the repo has `GUIDE.md`, the rules point to the local files; otherwise they point to the GitHub copy.
+- `SessionStart`: `hooks/worktree-remind.js` lists the linked worktrees whose `HEAD` is the head commit of a merged PR (asking `gh`), marks those with uncommitted or untracked files, and removes nothing; it is silent without `gh` or network.
 - `PreToolUse`: `hooks/merge-gate.js` enforces the merge setting, below.
 - `PreToolUse`: `hooks/write-gate.js` refuses code the lead writes with `Write` or `Edit`, in a project with `.augur/config.json`. It does not see code written through Bash.
 
