@@ -2,6 +2,7 @@
 
 One line per scriba run, newest first: date | spec | scriba and model | rounds, cost, time | review rounds | asked: yes/no/unsure | result. Lines before 2026-12-18's format change keep the old shape.
 
+2027-01-01 | REQ-54 worktree hook, tests and texts | pi opencode-go/deepseek-v4.1-flash | 5 rounds (7, 3, 1, 7 and 2 one-file prompts), $0.090, 8 to 132 s each | 2 (augur:lector, 4 findings; augur:censor, PASS with notes) | asked: no | ok, 211 tests pass
 2026-12-26 | REQ-53 texts and tests | pi opencode-go/deepseek-v4.1-flash | 5 rounds (8, 7, 4, 1 and 1 one-file prompts), $0.047, 10 to 42 s each | 3 (augur:lector: 7, 6 and 2 findings) | asked: no (the scriba never asked; one lector choice, the check of a one-line fix, went to the owner) | ok, 197 tests pass
 2026-12-24 | REQ-51 texts, hook and tests | pi opencode-go/deepseek-v4.1-flash | 3 rounds (14, 6 and 1 one-file prompts), $0.034, 9 to 35 s each | 2 (augur:lector, 2 findings; augur:censor, FAIL: rows with no test) | asked: no | ok, 195 tests pass
 2026-12-24 | REQ-48 minor case | pi opencode-go/deepseek-v4.1-flash | 2 rounds (one file each), $0.003, 13 and 27 s | 1 (augur:censor, FAIL on the text before it) | asked: no | ok, 153 tests pass, 2 mutants killed

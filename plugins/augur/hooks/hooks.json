@@ -11,6 +11,16 @@
             "statusMessage": "Loading Augur rules..."
           }
         ]
+      },
+      {
+        "matcher": "startup|resume",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node -e \"require(require('path').join(process.env.CLAUDE_PLUGIN_ROOT.split(String.fromCharCode(92)).join('/'), 'hooks/worktree-remind.js')).run()\"",
+            "timeout": 15
+          }
+        ]
       }
     ],
     "PreToolUse": [
