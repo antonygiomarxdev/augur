@@ -9,7 +9,8 @@ const hookFile = path.join(__dirname, 'worktree-remind.js');
 // Required per test, so a missing module fails each test on its own.
 const mod = () => require('./worktree-remind.js');
 
-const RULE = 'Augur: these worktrees have a merged PR. Remove each with `git worktree remove` from another folder; with uncommitted changes or unpushed commits ask the owner first; leave one an open session is using; never --force, never delete the branch.';
+const RULE = 'Augur: these worktrees have a merged PR. Remove each with `git worktree remove` from another folder; with uncommitted changes (untracked files count) or unpushed commits ask the owner first; removal deletes ignored files too, so ask when they matter; leave one an open session is using; a folder left behind is the owner\'s to delete; never --force, never delete the branch.';
+const isStatus = (file, args) => file === 'git' && args.includes('status');
 const ASK = 'uncommitted or untracked files: ask the owner';
 
 function recorder(handler) {
@@ -42,7 +43,7 @@ test('covers: method/REQ-54/list lists linked worktrees whose HEAD is a merged P
   const rec = recorder((file, args) => {
     if (file === 'git' && args[0] === 'worktree') return porcelain([main, feature, detached]);
     if (file === 'gh') return merged([[12, feature.head], [99, feature.head], [7, detached.head]]);
-    if (file === 'git' && args[0] === 'status') return '';
+    if (isStatus(file, args)) return '';
     throw new Error('unexpected command: ' + file + ' ' + args.join(' '));
   });
 
@@ -63,7 +64,7 @@ test('covers: method/REQ-54/list lists linked worktrees whose HEAD is a merged P
   assert.ok(!lines.some((l) => l.includes(main.path)), 'the main worktree is not listed');
 
   const statusCwds = rec.calls
-    .filter((c) => c.file === 'git' && c.args[0] === 'status')
+    .filter((c) => isStatus(c.file, c.args))
     .map((c) => c.options.cwd)
     .sort();
   assert.deepStrictEqual(statusCwds, [feature.path, detached.path].sort(), 'status runs only for listed worktrees');
@@ -83,7 +84,7 @@ test('covers: method/REQ-54/dirty marks a listed worktree with uncommitted or un
   const rec = recorder((file, args, options) => {
     if (file === 'git' && args[0] === 'worktree') return porcelain([main, clean, modified, untracked]);
     if (file === 'gh') return merged([[1, clean.head], [2, modified.head], [3, untracked.head]]);
-    if (file === 'git' && args[0] === 'status') return status[options.cwd];
+    if (isStatus(file, args)) return status[options.cwd];
     throw new Error('unexpected command: ' + file + ' ' + args.join(' '));
   });
 
@@ -116,7 +117,7 @@ test('covers: method/REQ-54/never never lists the main worktree or one on main, 
   const rec = recorder((file, args) => {
     if (file === 'git' && args[0] === 'worktree') return porcelain(all);
     if (file === 'gh') return merged(all.map((w, i) => [i + 1, w.head]));
-    if (file === 'git' && args[0] === 'status') return '';
+    if (isStatus(file, args)) return '';
     throw new Error('unexpected command: ' + file + ' ' + args.join(' '));
   });
 
@@ -131,7 +132,7 @@ test('covers: method/REQ-54/never never lists the main worktree or one on main, 
   assert.ok(featureLine.includes('PR #5'), 'with its PR number');
 
   const statusCwds = rec.calls
-    .filter((c) => c.file === 'git' && c.args[0] === 'status')
+    .filter((c) => isStatus(c.file, c.args))
     .map((c) => c.options.cwd);
   assert.deepStrictEqual(statusCwds, [feature.path], 'status runs only for the listed worktree');
 });
@@ -143,7 +144,7 @@ test('covers: method/REQ-54/readonly only runs git worktree list, gh pr list and
   const rec = recorder((file, args) => {
     if (file === 'git' && args[0] === 'worktree') return porcelain([main, feature]);
     if (file === 'gh') return merged([[12, feature.head]]);
-    if (file === 'git' && args[0] === 'status') return '';
+    if (isStatus(file, args)) return '';
     throw new Error('unexpected command: ' + file + ' ' + args.join(' '));
   });
 
@@ -153,7 +154,7 @@ test('covers: method/REQ-54/readonly only runs git worktree list, gh pr list and
   assert.deepStrictEqual(commands, [
     'git worktree list --porcelain',
     'gh pr list --state merged --limit 200 --json number,headRefOid',
-    'git status --porcelain --untracked-files=normal',
+    'git --no-optional-locks status --porcelain --untracked-files=normal',
   ], 'only read-only commands are run');
 });
 
@@ -179,7 +180,7 @@ test('covers: method/REQ-54/silent returns null and the hook exits 0 silently on
   silent('nothing left over', (file, args) => {
     if (file === 'git' && args[0] === 'worktree') return porcelain([main, linked]);
     if (file === 'gh') return merged([[12, '9999999']]);
-    if (file === 'git' && args[0] === 'status') return '';
+    if (isStatus(file, args)) return '';
     throw new Error('unexpected command: ' + file + ' ' + args.join(' '));
   });
 
@@ -195,7 +196,7 @@ test('covers: method/REQ-54/silent returns null and the hook exits 0 silently on
       error.code = 'ENOENT';
       throw error;
     }
-    if (file === 'git' && args[0] === 'status') return '';
+    if (isStatus(file, args)) return '';
     throw new Error('unexpected command: ' + file + ' ' + args.join(' '));
   });
 
@@ -206,7 +207,7 @@ test('covers: method/REQ-54/silent returns null and the hook exits 0 silently on
       error.code = 'ECONNREFUSED';
       throw error;
     }
-    if (file === 'git' && args[0] === 'status') return '';
+    if (isStatus(file, args)) return '';
     throw new Error('unexpected command: ' + file + ' ' + args.join(' '));
   });
 
@@ -214,21 +215,10 @@ test('covers: method/REQ-54/silent returns null and the hook exits 0 silently on
     silent('bad gh output: ' + JSON.stringify(bad), (file, args) => {
       if (file === 'git' && args[0] === 'worktree') return porcelain([main, linked]);
       if (file === 'gh') return bad;
-      if (file === 'git' && args[0] === 'status') return '';
+      if (isStatus(file, args)) return '';
       throw new Error('unexpected command: ' + file + ' ' + args.join(' '));
     });
   }
-
-  const linked2 = { path: '/worktrees/second', head: '3333333', branch: 'refs/heads/second' };
-  silent('git status failing for one listed worktree', (file, args, options) => {
-    if (file === 'git' && args[0] === 'worktree') return porcelain([main, linked, linked2]);
-    if (file === 'gh') return merged([[12, linked.head], [13, linked2.head]]);
-    if (file === 'git' && args[0] === 'status') {
-      if (options.cwd === linked2.path) throw new Error('fatal: status failed');
-      return '';
-    }
-    throw new Error('unexpected command: ' + file + ' ' + args.join(' '));
-  }, () => true);
 
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pt-worktree-remind-'));
   try {
@@ -251,7 +241,7 @@ test('covers: method/REQ-54/gone skips a registered worktree whose folder is gon
   const rec = recorder((file, args, options) => {
     if (file === 'git' && args[0] === 'worktree') return porcelain([main, gone, present]);
     if (file === 'gh') return merged([[12, gone.head], [13, present.head]]);
-    if (file === 'git' && args[0] === 'status') {
+    if (isStatus(file, args)) {
       if (options.cwd === gone.path) throw new Error('fatal: cannot change to ' + gone.path);
       return '';
     }
@@ -269,7 +259,7 @@ test('covers: method/REQ-54/gone skips a registered worktree whose folder is gon
   const onlyGone = recorder((file, args, options) => {
     if (file === 'git' && args[0] === 'worktree') return porcelain([main, gone]);
     if (file === 'gh') return merged([[12, gone.head]]);
-    if (file === 'git' && args[0] === 'status') throw new Error('fatal: cannot change to ' + gone.path);
+    if (isStatus(file, args)) throw new Error('fatal: cannot change to ' + gone.path);
     throw new Error('unexpected command: ' + file + ' ' + args.join(' '));
   });
   assert.strictEqual(report(root, onlyGone.exec, (p) => p !== gone.path), null, 'only a gone candidate means silence');
@@ -282,7 +272,7 @@ test('covers: method/REQ-54/timeout cuts the gh call at 8000 ms and runs it in t
   const rec = recorder((file, args) => {
     if (file === 'git' && args[0] === 'worktree') return porcelain([main, feature]);
     if (file === 'gh') return merged([[12, feature.head]]);
-    if (file === 'git' && args[0] === 'status') return '';
+    if (isStatus(file, args)) return '';
     throw new Error('unexpected command: ' + file + ' ' + args.join(' '));
   });
 
@@ -301,4 +291,237 @@ test('covers: method/REQ-54/timeout cuts the gh call at 8000 ms and runs it in t
     assert.deepStrictEqual(call.options.stdio, ['ignore', 'pipe', 'ignore'], 'stdio on ' + call.file + ' ' + call.args.join(' '));
   }
   assert.strictEqual(rec.calls[0].options.cwd, root, 'git worktree list runs in the session cwd');
+});
+
+test('covers: method/REQ-54/unchecked lists failing and timed out git status worktrees as not checked and the others as usual', () => {
+  const root = '/repo';
+  const main = { path: '/repo', head: '1111111', branch: 'refs/heads/main' };
+  const failing = { path: '/worktrees/failing', head: '2222222', branch: 'refs/heads/failing' };
+  const timingOut = { path: '/worktrees/timeout', head: '3333333', branch: 'refs/heads/timeout' };
+  const clean = { path: '/worktrees/clean', head: '4444444', branch: 'refs/heads/clean' };
+  const dirty = { path: '/worktrees/dirty', head: '5555555', branch: 'refs/heads/dirty' };
+  const all = [main, failing, timingOut, clean, dirty];
+  const rec = recorder((file, args, options) => {
+    if (file === 'git' && args[0] === 'worktree') return porcelain(all);
+    if (file === 'gh') return merged([[11, failing.head], [12, timingOut.head], [13, clean.head], [14, dirty.head]]);
+    if (isStatus(file, args)) {
+      if (options.cwd === failing.path) throw new Error('fatal: status failed');
+      if (options.cwd === timingOut.path) {
+        const error = new Error('spawnSync git ETIMEDOUT');
+        error.code = 'ETIMEDOUT';
+        error.killed = true;
+        error.signal = 'SIGTERM';
+        throw error;
+      }
+      if (options.cwd === dirty.path) return '?? new.txt\n';
+      return '';
+    }
+    throw new Error('unexpected command: ' + file + ' ' + args.join(' '));
+  });
+
+  const text = mod().report(root, rec.exec, () => true);
+  assert.strictEqual(typeof text, 'string', 'a report is produced');
+  const lines = text.split('\n');
+  assert.ok(lines.includes(RULE), 'the rule is on one exact line');
+  const lineFor = (w) => {
+    const line = lines.find((l) => l.includes(w.path));
+    assert.ok(line, 'listed: ' + w.path);
+    return line;
+  };
+
+  const failingLine = lineFor(failing);
+  assert.ok(failingLine.includes('PR #11'), 'the failing worktree keeps its PR number');
+  assert.ok(failingLine.includes('not checked'), 'a failing status is listed as not checked');
+  assert.ok(!failingLine.includes(ASK), 'a failing status does not ask the owner');
+
+  const timeoutLine = lineFor(timingOut);
+  assert.ok(timeoutLine.includes('PR #12'), 'the timed out worktree keeps its PR number');
+  assert.ok(timeoutLine.includes('not checked'), 'a timed out status is listed as not checked');
+  assert.ok(!timeoutLine.includes(ASK), 'a timed out status does not ask the owner');
+
+  const cleanLine = lineFor(clean);
+  assert.ok(cleanLine.includes('PR #13'), 'a clean worktree keeps its PR number');
+  assert.ok(!cleanLine.includes(ASK), 'a clean worktree does not ask the owner');
+  assert.ok(!cleanLine.includes('not checked'), 'a clean worktree is checked');
+
+  const dirtyLine = lineFor(dirty);
+  assert.ok(dirtyLine.includes('PR #14'), 'a dirty worktree keeps its PR number');
+  assert.ok(dirtyLine.includes(ASK), 'a dirty worktree asks the owner');
+  assert.ok(!dirtyLine.includes('not checked'), 'a dirty worktree is checked');
+
+  const statusCwds = rec.calls
+    .filter((c) => isStatus(c.file, c.args))
+    .map((c) => c.options.cwd)
+    .sort();
+  assert.deepStrictEqual(statusCwds, [failing.path, timingOut.path, clean.path, dirty.path].sort(), 'status runs for each listed worktree');
+});
+
+test('covers: method/REQ-54/budget caps status timeouts at the time left and lists remaining candidates as not checked', () => {
+  const root = '/repo';
+  const main = { path: '/repo', head: '1111111', branch: 'refs/heads/main' };
+  const first = { path: '/worktrees/first', head: '2222222', branch: 'refs/heads/first' };
+  const second = { path: '/worktrees/second', head: '3333333', branch: 'refs/heads/second' };
+  const remainingPresent = { path: '/worktrees/remaining-present', head: '4444444', branch: 'refs/heads/remaining-present' };
+  const remainingGone = { path: '/worktrees/remaining-gone', head: '5555555', branch: 'refs/heads/remaining-gone' };
+  const all = [main, first, second, remainingPresent, remainingGone];
+
+  let clock = 1000000;
+  const startClock = clock;
+  const now = () => clock;
+  const statusChecks = [];
+  const rec = recorder((file, args, options) => {
+    if (file === 'git' && args[0] === 'worktree') return porcelain(all);
+    if (file === 'gh') return merged(all.slice(1).map((w, i) => [20 + i, w.head]));
+    if (isStatus(file, args)) {
+      statusChecks.push({
+        cwd: options.cwd,
+        timeout: options.timeout,
+        remaining: 11000 - (clock - startClock),
+      });
+      if (options.cwd === first.path) {
+        clock += 7000;
+        return '';
+      }
+      if (options.cwd === second.path) {
+        clock += 4000;
+        return '';
+      }
+      return '';
+    }
+    throw new Error('unexpected command: ' + file + ' ' + args.join(' '));
+  });
+
+  const text = mod().report(root, rec.exec, (p) => p !== remainingGone.path, now);
+  assert.strictEqual(typeof text, 'string', 'a report is produced');
+  const lines = text.split('\n');
+  assert.ok(lines.includes(RULE), 'the rule is on one exact line');
+
+  assert.deepStrictEqual(statusChecks.map((c) => c.cwd), [first.path, second.path], 'status stops once the budget is short');
+  for (const check of statusChecks) {
+    assert.ok(check.timeout <= check.remaining, `timeout ${check.timeout} does not exceed time left ${check.remaining}`);
+    assert.strictEqual(check.timeout, Math.min(5000, check.remaining), 'timeout is 5000 or time left, whichever is smaller');
+  }
+  assert.ok(statusChecks.every((c) => c.timeout <= 5000), 'status timeout never exceeds 5000 ms');
+
+  const firstLine = lines.find((l) => l.includes(first.path));
+  assert.ok(firstLine && firstLine.includes('PR #20'), 'the first checked worktree is listed as usual');
+  assert.ok(!firstLine.includes('not checked'), 'the first checked worktree is checked');
+  const secondLine = lines.find((l) => l.includes(second.path));
+  assert.ok(secondLine && secondLine.includes('PR #21'), 'the second checked worktree is listed as usual');
+  assert.ok(!secondLine.includes('not checked'), 'the second checked worktree is checked');
+
+  const remainingLine = lines.find((l) => l.includes(remainingPresent.path));
+  assert.ok(remainingLine, 'a remaining candidate whose folder exists is listed');
+  assert.ok(remainingLine.includes('PR #22'), 'with its PR number');
+  assert.ok(remainingLine.includes('not checked'), 'as not checked without running git status');
+  assert.ok(!lines.some((l) => l.includes(remainingGone.path)), 'a remaining candidate whose folder is gone is skipped');
+});
+
+test('covers: method/REQ-54/locks passes --no-optional-locks first on every status call', () => {
+  const root = '/repo';
+  const main = { path: '/repo', head: '1111111', branch: 'refs/heads/main' };
+  const clean = { path: '/worktrees/clean', head: '2222222', branch: 'refs/heads/clean' };
+  const dirty = { path: '/worktrees/dirty', head: '3333333', branch: 'refs/heads/dirty' };
+  const failing = { path: '/worktrees/failing', head: '4444444', branch: 'refs/heads/failing' };
+  const all = [main, clean, dirty, failing];
+  const rec = recorder((file, args, options) => {
+    if (file === 'git' && args[0] === 'worktree') return porcelain(all);
+    if (file === 'gh') return merged([[1, clean.head], [2, dirty.head], [3, failing.head]]);
+    if (isStatus(file, args)) {
+      if (options.cwd === failing.path) throw new Error('fatal: status failed');
+      if (options.cwd === dirty.path) return '?? new.txt\n';
+      return '';
+    }
+    throw new Error('unexpected command: ' + file + ' ' + args.join(' '));
+  });
+
+  const text = mod().report(root, rec.exec, () => true);
+  assert.strictEqual(typeof text, 'string', 'a report is produced');
+  const statusCalls = rec.calls.filter((c) => c.file === 'git' && c.args.includes('status'));
+  assert.strictEqual(statusCalls.length, 3, 'status runs for every candidate');
+  for (const call of statusCalls) {
+    assert.strictEqual(call.args[0], '--no-optional-locks', 'first status arg is --no-optional-locks');
+    assert.deepStrictEqual(call.args, ['--no-optional-locks', 'status', '--porcelain', '--untracked-files=normal'], 'status command is read-only');
+  }
+});
+
+test('covers: method/REQ-54/registered registers the hook on its own SessionStart startup|resume entry with timeout 15', () => {
+  const hooksJson = JSON.parse(fs.readFileSync(path.join(__dirname, 'hooks.json'), 'utf8'));
+  const sessionStart = hooksJson && hooksJson.hooks && hooksJson.hooks.SessionStart;
+  assert.ok(Array.isArray(sessionStart), 'SessionStart entries exist');
+  const entries = sessionStart.filter((entry) =>
+    entry && Array.isArray(entry.hooks) &&
+    entry.hooks.some((h) => h && typeof h.command === 'string' && h.command.includes("hooks/worktree-remind.js')).run()"))
+  );
+  assert.strictEqual(entries.length, 1, 'the hook is registered in exactly one SessionStart entry');
+  const entry = entries[0];
+  assert.strictEqual(entry.matcher, 'startup|resume', 'matcher is exactly startup|resume');
+  assert.strictEqual(entry.hooks.length, 1, 'the entry has only the worktree-remind hook');
+  const hook = entry.hooks[0];
+  assert.ok(typeof hook.command === 'string' && hook.command.includes("hooks/worktree-remind.js')).run()"), 'command calls run()');
+  assert.strictEqual(hook.timeout, 15, 'timeout is 15');
+});
+
+test('covers: method/REQ-54/run reads the cwd from stdin and prints SessionStart JSON with the worktree path', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'pt-worktree-remind-run-'));
+  const featurePath = path.join(root, 'feature');
+  fs.mkdirSync(featurePath);
+  try {
+    const listOut = porcelain([
+      { path: root, head: '1111111', branch: 'refs/heads/main' },
+      { path: featurePath, head: '2222222', branch: 'refs/heads/feature' },
+    ]);
+    const ghOut = merged([[12, '2222222']]);
+    const script = `
+      const hook = require(${JSON.stringify(hookFile)});
+      const root = ${JSON.stringify(root)};
+      const listOut = ${JSON.stringify(listOut)};
+      const ghOut = ${JSON.stringify(ghOut)};
+      let first = true;
+      const fakeExec = (file, args, options) => {
+        if (first) {
+          first = false;
+          if (!options || options.cwd !== root) {
+            throw new Error('first call cwd is not the input cwd: ' + (options && options.cwd));
+          }
+        }
+        if (file === 'git' && args.includes('worktree')) return listOut;
+        if (file === 'gh') return ghOut;
+        if (file === 'git' && args.includes('status')) return '';
+        throw new Error('unexpected command: ' + file + ' ' + args.join(' '));
+      };
+      hook.run(fakeExec);
+    `;
+    const r = spawnSync(process.execPath, ['-e', script], {
+      input: JSON.stringify({ cwd: root }),
+      encoding: 'utf8',
+    });
+    assert.strictEqual(r.status, 0, 'hook exits 0: ' + r.stderr);
+    const parsed = JSON.parse(r.stdout);
+    assert.strictEqual(parsed.hookSpecificOutput.hookEventName, 'SessionStart', 'hook event name is SessionStart');
+    assert.ok(parsed.hookSpecificOutput.additionalContext.includes(featurePath), 'the worktree path is in additionalContext');
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('covers: method/REQ-54/rule RULES.md and SKILL.md state the removal rule', () => {
+  const files = [
+    path.join(__dirname, '..', 'RULES.md'),
+    path.join(__dirname, '..', 'skills', 'work', 'SKILL.md'),
+  ];
+  const substrings = [
+    'removes a worktree as soon as it sees its PR merged',
+    'git worktree remove',
+    'Untracked files count as uncommitted changes',
+    'ignored files',
+    'left behind',
+    'Never `--force`, never delete the branch',
+  ];
+  for (const file of files) {
+    const text = fs.readFileSync(file, 'utf8');
+    for (const substring of substrings) {
+      assert.ok(text.includes(substring), `${path.basename(file)} contains ${JSON.stringify(substring)}`);
+    }
+  }
 });
